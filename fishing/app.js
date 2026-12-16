@@ -791,14 +791,14 @@
   const inspector = window.FishingDebug?.create({
     stage, ocean, game, config, hold, tools:testTools, render, restart
   });
-  const preview = !inPortfolio && inspector && search.get('preview');
-  if (inspector && search.get('preview') === 'escape' && inspector.previewEscape()) {
+  const preview = window.FishingDebug?.canPreview && search.get('preview');
+  if (preview === 'escape' && inspector.previewEscape()) {
     startClock();
     render();
-  } else if (preview === 'aLooseThread' && inspector.previewThread()) {
+  } else if (!inPortfolio && preview === 'aLooseThread' && inspector.previewThread()) {
     startClock();
     render();
-  } else if (['return', 'perfect', 'death'].includes(preview)) {
+  } else if (!inPortfolio && ['return', 'perfect', 'death'].includes(preview)) {
     stage.dataset.phase = preview === 'death' ? 'lost' : 'won';
     syncOcean(stage.dataset.phase);
     presentStory(preview, inspector.previewEnding(preview));

@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
-  // This inspector edits one in-memory run. Do not mount it on the public portfolio.
-  if (location.protocol !== 'file:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
+  // The eye controls only edit this tab's in-memory run. URL shortcuts stay local.
+  const local = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!local && location.origin !== 'https://sofloan.github.io') return;
   const css = new URL('debug.css', document.currentScript.src);
   css.search = new URL(document.currentScript.src).search;
   const canLaunchBoss = location.protocol === 'http:' || location.protocol === 'https:';
@@ -538,5 +539,5 @@
       reset() { Object.assign(rules, defaults); panel?.reset(); }
     };
   }
-  window.FishingDebug = {create};
+  window.FishingDebug = {create, canPreview:local};
 })();

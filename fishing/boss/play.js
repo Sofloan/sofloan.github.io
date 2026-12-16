@@ -619,9 +619,9 @@
     E.finish(s);
     render();
   }
-  // Only a same-origin local fishing session can provide the inspector.
+  // Only the same-origin fishing game can supply controls for its own boss.
   if (window.parent !== window && ['http:','https:'].includes(location.protocol) &&
-      ['localhost','127.0.0.1','[::1]'].includes(location.hostname) &&
+      (location.origin === 'https://sofloan.github.io' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname)) &&
       window.frameElement?.id === (inRun?'escape-frame':'dbg-boss-frame')) {
     debug=window.frameElement.connectBoss?.({
       engine:E,setup,state:()=>s,redraw:debugRender,restart,paintHold,turn,
