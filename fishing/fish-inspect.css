@@ -1,0 +1,19 @@
+#fish-inspect.reward-option {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  user-select: none;
+  border-radius: 6px;
+  box-shadow: 0 8px 26px rgb(9 12 23 / .32);
+}
+.hold-drawings img.is-inspected {
+  filter: drop-shadow(0 3px 3px rgb(9 12 23 / .6)) brightness(1.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hold-grid:not(.is-dragging) .hold-drawings img { transition: translate .16s ease-out; }
+  .hold-drawings img.is-inspected { translate: 0 -3px; }
+  #fish-inspect { animation: inspect-fish .15s ease-out; }
+  @keyframes inspect-fish {
+    from { opacity: 0; translate: 0 4px; }
+  }
+}

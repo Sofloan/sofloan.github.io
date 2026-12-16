@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Florian Legros — game and level designer. Building worlds with an artist’s eye. Explore games, immersive experiences and the skills behind them.">
+  <meta name="theme-color" content="#1d2131">
+  <title>Florian Legros · Game &amp; Level Designer</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="preload" href="fonts/Orkney-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=ship-water1">
+</head>
+<body>
+  <a class="skip-link" href="#projects">Skip to projects</a>
+
+  <div class="header-band">
+    <header class="site-header" id="top">
+      <a class="identity" href="#top" aria-label="Florian Legros, home">
+        <span class="identity-name">Florian Legros</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+        <a class="nav-cv" href="https://drive.google.com/file/d/1NS_8CqsjP3LBH3KQraDzgRyatqdyr2n4/view?usp=drive_link" target="_blank" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v5h4M9 12h6M9 16h6"/></svg>View CV</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <section class="profile-band" id="profile" aria-labelledby="hero-title" data-wave-fill="night" data-wave-edges="top bottom">
+      <div class="profile-shell">
+        <div class="profile-intro">
+          <div class="profile-lead">
+          <h1 id="hero-title"><span>Game &amp; Level Designer</span><em>Building worlds with an artist’s eye.</em></h1>
+          </div>
+          <p class="profile-summary">Self-taught in game creation and trained in art and design, I shape experiences through creative processes, arts and game design.</p>
+        </div>
+
+        <div class="method" id="approach" aria-labelledby="method-title">
+          <div class="method-copy">
+            <h2 id="method-title">What I bring to an experience.</h2>
+          </div>
+          <div class="method-workflow">
+            <div class="method-map" id="methodMap" role="group" aria-label="Skills by production stage">
+              <svg class="map-lines" id="mapLines" aria-hidden="true"></svg>
+              <div id="mapNodes"></div>
+            </div>
+            <div class="method-detail" id="methodDetail" aria-live="polite" aria-atomic="true" data-wave-lines="top"></div>
+            <noscript><p>Creative framing, concept development, game and experience design, hands-on production, player evaluation and post-launch design.</p></noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="paper-boat" class="fishing-dock" aria-label="Fishing game" data-expanded="false">
+      <div class="fishing-scene" aria-hidden="true" inert>
+        <canvas class="paper-boat" width="704" height="288"></canvas>
+        <svg class="fishing-effects" focusable="false">
+          <path class="fishing-line"/>
+          <g class="fishing-fish"><path d="M-13 0 -22-7 -21 7Z M-14 0Q0-15 15 0Q0 15-14 0Z"/><circle cx="8" cy="-1" r="1.5" class="fish-eye"/></g>
+        </svg>
+      </div>
+      <button id="fishing-play" class="pill-button pill-primary" type="button" aria-expanded="false" aria-controls="fishing-panel" hidden>Play</button>
+      <p class="fishing-load-note" role="status" hidden></p>
+      <div id="fishing-panel" inert>
+        <button id="fishing-close" class="pill-button" type="button" hidden>Quit game</button>
+      </div>
+    </section>
+
+    <section class="projects-band" id="projects" aria-labelledby="projects-title">
+      <div class="projects-shell">
+        <header class="projects-header">
+          <div>
+            <h2 id="projects-title">Worlds, games<br>and experiences.</h2>
+          </div>
+        </header>
+
+        <div class="project-filter" aria-label="Filter projects by studio or context">
+          <div class="filter-list" id="companyFilters"></div>
+          <p id="projectCount" aria-live="polite"></p>
+        </div>
+
+        <div class="project-mosaic" id="projectIndex"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-band" id="contact" data-wave-fill="night" data-wave-edges="top">
+    <div class="footer-shell">
+      <div class="footer-invite">
+        <a class="contact-button" href="mailto:florianlegros.m@gmail.com"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg>Let’s talk</a>
+        <h2>Tell me what<br>you’re working on.</h2>
+      </div>
+      <div class="footer-frame" data-wave-frame>
+      <div class="footer-links">
+        <div class="footer-socials">
+        <a href="https://www.linkedin.com/in/florian-legros-2549ba1b5/" target="_blank" rel="noopener"><svg class="link-icon icon-filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4v13H4zm2-6a2.3 2.3 0 1 0 0 4.6A2.3 2.3 0 0 0 6 2zm5 6h4v1.8c.8-1.3 2-2.1 3.4-2.1 3 0 3.6 2 3.6 5V21h-4v-7.3c0-1.6-.4-2.6-1.7-2.6-1.3 0-1.3 1.3-1.3 2.6V21h-4z"/></svg>LinkedIn</a>
+        <a href="https://x.com/Sofloan" target="_blank" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 3 12 18h4L8 3zM20 3l-6.7 8M4 21l6.7-8"/></svg>X / Twitter</a>
+        </div>
+        <nav class="footer-navigation" aria-label="Footer navigation">
+          <a href="#projects">Projects</a>
+          <a href="#profile">Profile</a>
+          <a class="footer-cv" href="https://drive.google.com/file/d/1NS_8CqsjP3LBH3KQraDzgRyatqdyr2n4/view?usp=drive_link" target="_blank" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v5h4M9 12h6M9 16h6"/></svg>View CV</a>
+        </nav>
+      </div>
+      <div class="footer-meta">
+        <span>Florian Legros · 2026</span>
+        <span>Game design · Creative direction · Immersive experiences</span>
+      </div>
+      </div>
+    </div>
+  </footer>
+
+  <section class="project-panel" id="projectPanel" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="panelTitle" inert>
+    <div class="panel-bar" data-wave-fill="night">
+      <button id="panelClose" type="button">Back to projects</button>
+    </div>
+    <div id="panelContent"></div>
+  </section>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close image">Close</button>
+    <button id="lightboxPrev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous image">Previous</button>
+    <img id="lightboxImage" alt="">
+    <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button" aria-label="Next image">Next</button>
+    <span id="lightboxCount" class="lightbox-count"></span>
+  </div>
+
+  <script src="project-data.js?v=20261129-keyboard-images"></script>
+  <script src="approach-data.js?v=20260919-sea-settling"></script>
+  <script src="motion.js?v=20261001-zombie-swarm"></script>
+  <script src="approach-map.js?v=20260919-sea-settling"></script>
+  <script src="gallery.js?v=20260919-sea-settling"></script>
+  <script src="app.js?v=20261129-three-column-tiles"></script>
+  <script src="title-motion.js?v=20260922-cloud-depth"></script>
+  <script src="separator-motion.js?v=20261129-footer-frame"></script>
+  <script src="fishing-game.js?v=20260919-sea-settling"></script>
+  <script src="fishing/vessel.js?v=20261214-vessel"></script>
+  <script src="fishing/ship-water.js?v=ship-water1"></script>
+  <script src="fishing-view.js?v=ship-water1"></script>
+  <script src="fishing-dock.js?v=ship-water1"></script>
+</body>
+</html>

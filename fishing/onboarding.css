@@ -1,0 +1,99 @@
+/* Keep the existing gauges readable and give each its own hit area. */
+.inspect-meter{
+  position:absolute;pointer-events:auto;background:transparent;border:0;
+  padding:0;border-radius:6px;touch-action:manipulation;
+}
+.inspect-meter:enabled{cursor:help}
+.vessel-hud .inspect-meter{top:50%;transform:translateY(-50%);height:44px;width:calc(50% - 3px)}
+#energy-info{left:0}
+#line-info{right:0}
+#fatigue-info{top:-7px;left:0;width:100%;height:42px}
+.inspect-meter:focus-visible{outline-offset:0}
+.vessel-hud:has([aria-expanded=true]){z-index:10}
+.vessel-hud .status-tooltip{top:calc(100% + 9px);color:var(--paper)}
+.vessel-meter:has(+ [aria-expanded=true]) .meter-name,
+.fish-target:has(#fatigue-info[aria-expanded=true]) .meter-name{
+  text-decoration:underline;text-underline-offset:3px;
+}
+#line-full,#line-risk,#energy-short{
+  position:absolute;top:calc(100% + 6px);right:0;pointer-events:none;
+  padding:2px 6px;background:var(--paper);color:var(--ink);border-radius:5px;
+  font-size:.72rem;font-weight:700;white-space:nowrap;
+}
+#energy-short{right:auto;left:0}
+#line-risk{color:#794334}
+.stage[data-playing-card] :is(.inspect-meter,.status-inspect){pointer-events:none}
+.route{touch-action:manipulation}
+.route .status-picto{transition:transform .23s ease-out}
+@media(hover:hover){
+  .route:hover .status-picto{transform:translateY(-3px) scale(1.09)}
+}
+.route:focus-visible .status-picto{transform:translateY(-3px) scale(1.09)}
+.route:active .status-picto{transform:scale(.92)}
+
+/* The glint never changes the actual Fatigue value. */
+.fatigue-track::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(100deg,transparent 39%,var(--paper) 50%,transparent 61%);
+  background-size:300% 100%;background-position:inherit;background-repeat:no-repeat;
+}
+#first-hint{
+  position:absolute;z-index:8;pointer-events:none;
+  left:50%;top:calc(var(--deep-y) - 78px);transform:translate(-50%,-100%);
+  font-size:.84rem;font-weight:700;white-space:nowrap;text-align:center;
+  border-radius:8px;padding:4px 10px;color:var(--paper);background:var(--abyss);
+}
+#first-hint[data-at=spots]{top:calc(var(--water-y) + 145px)}
+#first-hint:is([data-at=touch],[data-at=fatigue]){left:var(--hint-x);top:var(--hint-y)}
+#first-hint[data-at=fatigue]{transform:translateX(-50%)}
+#first-hint[data-at=end]{top:calc(var(--deep-y) + 32px);padding-block:3px}
+.stage:has(#first-hint[data-at=end]:not([hidden])) .tidal-scroll-mark{visibility:hidden}
+
+/* The next turn uses the same gain/loss hatching as a card preview. */
+.energy-track i.is-refilled{background:repeating-linear-gradient(120deg,#407369 0 2px,#badbce 2px 4px)}
+.vessel-hud .forecast-gain{color:#346558}
+#fatigue-value.forecast-value:not(.forecast-gain){color:var(--salmon)}
+#patience.forecast-gain{color:#badbce}
+#fish-effects,.fatigue-track,.fish-target{transition:opacity .18s ease,box-shadow .18s ease}
+.stage[data-turn-preview] #fish-effects .status-disc,
+#patience-readout[data-turns="1"] .status-disc,
+#patience-readout[data-turns="0"] .status-disc{border-color:var(--salmon)}
+#fish-ward[data-predicted] .status-disc{border-color:var(--salmon);border-style:dashed}
+/* Keep the intent beneath the pointer when the forecast adds a third icon. */
+.fish-target:has(#intent-glyph[data-picto="abyssal_shelter"]):has(#fish-ward:is([hidden],[inert])){
+  left:clamp(calc(var(--meter-half) + 6px),var(--fish-x,46%),calc(100% - 96px));
+}
+.fish-status{position:relative}
+#fish-ward[data-predicted][inert]{position:absolute;left:calc(50% + 48.5px);top:0}
+.stage[data-catch-preview] .fatigue-track{box-shadow:0 0 0 1px var(--paper),0 0 10px #f3f1ed61}
+.stage[data-catch-preview] #fish-effects{opacity:.42}
+.stage[data-resolving] .fish-target{opacity:0;visibility:hidden}
+.stage[data-resolving] .status-tooltip{display:none}
+.stage[data-resolving] .hooked-fish{opacity:0}
+#hand .fishing-card[aria-disabled=true] .fc-cost{color:var(--mist);background:#41485c}
+@media(prefers-reduced-motion:no-preference){
+  .stage[data-phase=player]:not([data-catch-preview],[data-resolving]) #patience-readout[data-turns="1"] .status-disc{
+    animation:patience-breath 2.4s ease-in-out infinite;
+  }
+  @keyframes patience-breath{50%{box-shadow:0 0 0 4px #ffad9b26;scale:1.055}}
+  .stage[data-resolving] .fish-target{transition:opacity .21s,visibility 0s .21s}
+  .stage[data-resolving] .hooked-fish{transition:opacity .17s ease-out .24s}
+}
+@media(max-width:740px){
+  #first-hint[data-at=spots]{top:calc(var(--deep-y) - 36px)}
+  /* The empty grid can yield to the cards. Leave the capacity in place. */
+  .stage[data-phase=player] .manifest:not(:has(.is-filled)) .hold-grid{
+    transition:opacity .28s ease;
+  }
+  .stage[data-phase=player]:has(.tidal-hand.is-dealing,.tidal-slot.is-open)
+    .manifest:not(:has(.is-filled)) .hold-grid{
+    opacity:0;pointer-events:none;
+  }
+  .stage[data-phase=player] #fatigue-help{
+    top:auto;bottom:calc(100% + 28px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .route .status-picto,.stage[data-phase=player] .manifest:not(:has(.is-filled)) .hold-grid,
+  #fish-effects,.fatigue-track,.fish-target{transition:none}
+}

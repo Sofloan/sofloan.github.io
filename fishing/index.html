@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181c2b">
+  <title>Fishing prototype</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=story2">
+  <link rel="stylesheet" href="cards.css?v=first-cast2">
+  <link rel="stylesheet" href="boss/story/story.css?v=recap1">
+  <link rel="stylesheet" href="onboarding.css?v=first-catch1">
+  <link rel="stylesheet" href="stow-guide.css?v=build1">
+  <link rel="stylesheet" href="fish-inspect.css?v=build1">
+  <link rel="stylesheet" href="piles.css?v=build1">
+  <script defer src="config.js?v=wake4cap"></script>
+  <script defer src="game.js?v=wake4cap"></script>
+  <script defer src="fish-art.js?v=20261210-clear-fish"></script>
+  <script defer src="hold.js?v=build1"></script>
+  <script defer src="cards.js?v=20261213-thread"></script>
+  <script defer src="fish-inspect.js?v=build1"></script>
+  <script defer src="piles.js?v=build1"></script>
+  <script defer src="hand.js?v=first-hold1"></script>
+  <script defer src="vessel.js?v=20261214-vessel"></script>
+  <script defer src="ship-water.js?v=ship-water1"></script>
+  <script defer src="ocean.js?v=ship-water1"></script>
+  <script defer src="crossing.js?v=wake4cap"></script>
+  <script defer src="debug.js?v=wake4cap"></script>
+  <script defer src="boss/story/story.js?v=story3"></script>
+  <script defer src="boss/story/recap.js?v=recap1"></script>
+  <script defer src="onboarding.js?v=build1"></script>
+  <script defer src="stow-guide.js?v=build1"></script>
+  <script defer src="app.js?v=build1"></script>
+</head>
+<body>
+  <main class="stage" id="stage" data-phase="route" aria-label="Fishing game">
+    <canvas class="sea" id="sea" aria-hidden="true"></canvas>
+    <section class="story" id="story" aria-labelledby="story-line" hidden>
+      <div class="story-layout">
+        <div class="story-art"></div>
+        <div class="story-caption">
+          <div id="story-copy" aria-live="polite" aria-atomic="true">
+            <p id="story-speaker"></p>
+            <h1 id="story-line"></h1>
+          </div>
+          <div class="actions">
+            <button type="button" class="primary" id="story-next">Continue</button>
+            <button type="button" id="story-skip">Skip</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="vessel-hud" id="vessel-hud" aria-label="Boat">
+      <div class="vessel-meter" id="energy-meter" role="meter" aria-label="Energy" aria-valuemin="0">
+        <div class="gauge-label"><span class="meter-name"><span class="status-picto" data-picto="energy" aria-hidden="true"></span>Energy</span><b id="energy"></b></div>
+        <div class="energy-track" id="energy-track" aria-hidden="true"></div>
+      </div>
+      <button class="inspect-meter" id="energy-info" data-help="energy" type="button" aria-label="Energy" aria-controls="energy-help" aria-expanded="false"></button>
+      <div class="vessel-meter" id="line-meter" role="meter" aria-label="Line HP" aria-valuemin="0">
+        <div class="gauge-label"><span class="meter-name"><span class="status-picto" data-picto="line_hp" aria-hidden="true"></span>Line HP</span><b id="line-hp"></b></div>
+        <div class="line-track" aria-hidden="true"><i id="line-fill"></i><span id="line-preview" class="meter-change" hidden></span></div>
+      </div>
+      <button class="inspect-meter" id="line-info" data-help="line" type="button" aria-label="Line HP" aria-controls="line-help" aria-expanded="false"></button>
+      <p id="line-full" hidden>Line already full.</p>
+      <p id="line-risk" role="status" hidden>The line will snap.</p>
+      <p id="energy-short" role="status" hidden></p>
+      <div id="energy-help" class="status-tooltip" role="tooltip" hidden><strong>Energy</strong><p>Play cards with Energy. It refills each turn.</p></div>
+      <div id="line-help" class="status-tooltip" role="tooltip" hidden><strong>Line HP</strong><p>If the line breaks, the fish escapes.</p></div>
+    </div>
+    <div class="routes" id="routes" role="group" aria-label="Fishing grounds"></div>
+    <button class="pile" id="deck-pile" type="button" aria-haspopup="dialog" aria-controls="pile-menu" hidden><strong id="deck-count">0</strong><i class="pile-back" aria-hidden="true"></i><span>Deck</span></button>
+    <p id="first-hint" role="status" hidden></p>
+    <section id="battle" aria-label="Fishing encounter" tabindex="-1" hidden>
+      <div class="guards" id="boat-effects" role="group" aria-label="Active boat effects" hidden>
+        <div class="guard-buttons">
+          <button type="button" class="status-inspect" id="moray-guard" data-help="moray" aria-controls="moray-help" aria-expanded="false" hidden>
+            <span class="status-disc effect-disc" aria-hidden="true"><span class="status-picto" data-picto="shield"></span><b></b></span>
+          </button>
+          <button type="button" class="status-inspect" id="tarpon-guard" data-help="tarpon" aria-controls="tarpon-help" aria-expanded="false" hidden>
+            <span class="status-disc effect-disc" aria-hidden="true"><span class="status-picto" data-picto="tarpon_guard"></span><b></b></span>
+          </button>
+          <button type="button" class="status-inspect" id="stone-effect" aria-label="Whispering Stone" data-help="stone" aria-controls="stone-help" aria-expanded="false" hidden>
+            <span class="status-disc" aria-hidden="true"><span class="status-picto" data-picto="whispering_stone"></span></span>
+          </button>
+        </div>
+        <div class="status-tooltip" id="moray-help" role="tooltip" hidden>
+          <strong>Moray Eel guard</strong><p>Blocks up to <b data-points></b> Line damage from The Deep. If it blocks damage, draw 1 extra card next turn.</p>
+        </div>
+        <div class="status-tooltip" id="tarpon-help" role="tooltip" hidden>
+          <strong>Tarpon guard</strong><p>Blocks up to <b data-points></b> Line damage from Rusty Hook or The Deep before your next turn.</p>
+        </div>
+        <div class="status-tooltip" id="stone-help" role="tooltip" hidden>
+          <strong>Whispering Stone</strong><p>For the rest of this catch, each missing Energy costs 3 Line HP.</p>
+        </div>
+      </div>
+      <div class="fish-readout">
+        <span class="status-picto hooked-fish" data-picto="fish" aria-hidden="true"></span>
+        <div class="fish-target">
+          <div class="gauge-label"><label class="meter-name" for="fish-fatigue"><span class="status-picto" data-picto="fatigue" aria-hidden="true"></span>Fatigue</label><b id="fatigue-value" aria-hidden="true"></b></div>
+          <div class="fish-gauge">
+            <div class="fatigue-track"><progress id="fish-fatigue" value="0" max="1"></progress><span id="fatigue-preview" class="meter-change" aria-hidden="true" hidden></span></div>
+          </div>
+          <button type="button" class="inspect-meter" id="fatigue-info" data-help="fatigue" aria-label="Fatigue" aria-controls="fatigue-help" aria-expanded="false"></button>
+          <div class="fish-status">
+            <button id="fish-effects" type="button" class="status-inspect" data-help="fish" aria-labelledby="fish-intent-heading" aria-controls="fish-help" aria-expanded="false">
+              <span class="status-disc" aria-hidden="true"><span id="intent-glyph"></span></span>
+            </button>
+            <button type="button" class="status-inspect" data-help="patience" id="patience-readout" aria-controls="patience-help" aria-expanded="false">
+              <span class="status-disc effect-disc" aria-hidden="true"><span class="status-picto" data-picto="patience"></span><b id="patience"></b></span>
+            </button>
+            <button type="button" class="status-inspect" id="fish-ward" data-help="ward" aria-controls="ward-help" aria-expanded="false" hidden>
+              <span class="status-disc effect-disc" aria-hidden="true"><span class="status-picto" data-picto="fatigue_shield"></span><b></b></span>
+            </button>
+          </div>
+        </div>
+        <div id="fatigue-help" class="status-tooltip" role="tooltip" hidden><strong>Fatigue</strong><p>Fill this bar to catch the fish.</p></div>
+        <div id="fish-help" class="status-tooltip" role="tooltip" hidden>
+          <strong id="fish-intent-heading"></strong><p id="fish-intent-detail"></p>
+        </div>
+        <p id="patience-help" class="status-tooltip" role="tooltip" hidden></p>
+        <div id="ward-help" class="status-tooltip" role="tooltip" hidden>
+          <strong>Fatigue shield</strong><p>Blocks up to <b data-points></b> more Fatigue this turn. Expires when you end your turn.</p>
+        </div>
+      </div>
+      <div class="card-table">
+        <button type="button" class="pile draw-pile" aria-haspopup="dialog" aria-controls="pile-menu"><strong id="draw-count">0</strong><i class="pile-back" aria-hidden="true"></i><span>Draw pile</span></button>
+        <div id="hand" class="hand" role="group" aria-label="Your hand"></div>
+        <button type="button" class="pile discard-pile" aria-haspopup="dialog" aria-controls="pile-menu"><strong id="discard-count">0</strong><i class="pile-back" aria-hidden="true"></i><span>Discard</span></button>
+      </div>
+    </section>
+    <aside class="manifest" id="manifest" aria-labelledby="hold-title">
+      <div class="manifest-head"><h2 id="hold-title" tabindex="-1">Ship’s hold</h2><span id="capacity">0 / 16</span></div>
+      <div id="hold"></div>
+      <div class="perfect-info" id="perfect-info" hidden>
+        <button type="button" class="perfect-fit" id="perfect-fit" data-help="perfect" aria-expanded="false" aria-controls="perfect-help">Perfect fit</button>
+        <p id="perfect-help" role="tooltip" hidden>Your next successful catch will offer a fish that perfectly fills the remaining space in your hold.</p>
+      </div>
+      <p class="objective" id="objective"></p>
+    </aside>
+    <button class="primary end-button" type="button" id="end-turn" hidden><span id="turn-action">End turn</span> <span id="turn"></span></button>
+    <div class="port-side">
+      <aside class="presence" aria-label="Presence below the surface">
+        <button type="button" class="readout anger-readout" data-help="anger" aria-controls="threat-help" aria-expanded="false">
+          <small>Anger</small><span class="anger" id="anger" role="img"></span>
+        </button>
+        <p id="threat-help" role="tooltip" hidden></p>
+      </aside>
+      <div class="actions" id="choices" hidden></div>
+    </div>
+  </main>
+  <dialog id="event-menu" aria-labelledby="event-title" aria-describedby="event-story">
+    <h2 id="event-title" tabindex="-1" autofocus></h2>
+    <p id="event-story"></p>
+    <div id="towed-card" class="reward-option" hidden></div>
+    <div id="event-options" class="actions"></div>
+  </dialog>
+  <dialog id="pile-menu" aria-labelledby="pile-title">
+    <header>
+      <h2 id="pile-title"></h2>
+      <button type="button" id="pile-close" autofocus>Close</button>
+      <p id="pile-order" hidden>Shown in random order.</p>
+    </header>
+    <div id="pile-grid"></div>
+    <p id="pile-empty" hidden>No cards in this pile.</p>
+  </dialog>
+  <dialog id="reward-menu" aria-labelledby="reward-title">
+    <div class="reward-body">
+      <div class="reward-pick">
+        <h2 id="reward-title" tabindex="-1" autofocus>Choose one fish</h2>
+        <p id="reward-guide" role="status" hidden></p>
+        <div id="reward-cards" class="reward-cards"></div>
+      </div>
+      <div id="reward-hold"></div>
+    </div>
+    <div class="actions reward-actions">
+      <button type="button" id="skip-reward">Skip</button>
+      <button type="button" id="rotate-reward" aria-keyshortcuts="R" disabled>Rotate</button>
+      <button type="button" class="primary" id="confirm-reward" disabled>Confirm</button>
+    </div>
+  </dialog>
+  <dialog id="release-menu" aria-labelledby="release-name" aria-describedby="release-detail">
+    <h2 id="release-name"></h2>
+    <p id="release-detail"></p>
+    <div class="actions">
+      <button type="button" id="choose-another" autofocus>Choose again</button>
+      <button type="button" id="confirm-release" class="primary">Release fish</button>
+    </div>
+  </dialog>
+</body>
+</html>
