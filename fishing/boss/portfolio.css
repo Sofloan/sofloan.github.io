@@ -1,0 +1,205 @@
+/* Fishing portfolio display. Measure breakpoints inside the play area, excluding debug. */
+@font-face{font-family:Orkney;src:url("fonts/Orkney-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:Orkney;src:url("fonts/Orkney-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+:root{
+  color-scheme:light;--picto-size:24px;
+  --paper:#f3f1ed;--leaf:#faf8f3;--ink:#252a3d;--abyss:#181c2b;--mist:#c4c8d3;
+  --muted:#595e6e;--rule:#747b8e;--pale:#2a3044;--salmon:#ffad9b;--rust:#b94932;
+  font:400 16px/1.45 Orkney,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-width:0;background:var(--ink);color:var(--paper)}
+button{font:inherit;color:inherit}
+button:enabled{cursor:pointer}
+h1,h2,p{margin:0}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+:focus:not(:focus-visible){outline:none}
+#battle:focus{outline:none} /* Phase announcements focus the group before its interactive controls. */
+.stage{
+  --water-level:.30;--fish-level:.45;--deep-level:.82;--deep-y:82%;--deep-band-height:128px;
+  --water-y:var(--embedded-shore,calc(100% * var(--water-level)));
+  --deep-floor:min(calc(100% * var(--deep-level) + var(--deep-band-height)),calc(100% - 24px));
+  --side-inset:5.2%;--side-top:calc(var(--water-y) + 29px);--hold-width:clamp(170px,18cqw,246px);
+  --scene-height:max(46rem,100svh);
+  position:relative;isolation:isolate;width:100%;height:var(--scene-height);overflow:hidden;
+  background:linear-gradient(to bottom,var(--paper) var(--water-y),var(--ink) 0 calc(100% * var(--deep-level)),var(--abyss) 0 var(--deep-floor),var(--ink) 0);
+}
+.sea{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.readout small{font-weight:700;font-size:.67rem;letter-spacing:.11em;text-transform:uppercase}
+.vessel-hud{
+  --half-width:7.25rem;
+  position:absolute;left:clamp(calc(var(--half-width) + 6px),var(--boat-x,46%),calc(100% - var(--half-width) - 6px));
+  width:calc(2 * var(--half-width));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 11px;
+  transform:translate(-50%,-100%);color:var(--ink);pointer-events:none;
+}
+.vessel-meter{display:grid;gap:3px;white-space:nowrap}
+.gauge-label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.68rem;white-space:nowrap}
+.gauge-label b{font-size:.72rem}
+.meter-name{display:inline-flex;align-items:center;gap:3px}
+.energy-track{display:flex;gap:3px}
+.energy-track i,.line-track{display:block;height:5px;flex:1;background:#53596d;border-radius:4px;box-shadow:0 0 0 1px #53596d}
+.energy-track .charged,.line-track i{background:var(--salmon)}
+.line-track,.fatigue-track{position:relative;overflow:hidden;border-radius:4px}
+.line-track i{display:block;height:100%;transform-origin:left center;transition:transform .18s ease-out}
+.meter-change{position:absolute;inset-block:0;pointer-events:none}
+.meter-change,.energy-track .is-spent{background:repeating-linear-gradient(120deg,#713c38 0 2px,#ffad9b 2px 4px)}
+.meter-change.is-gain{background:repeating-linear-gradient(120deg,#407369 0 2px,#badbce 2px 4px)}
+.forecast-value{color:#badbce}
+.vessel-hud .forecast-value{color:#794334}
+.guards{position:absolute;inset-inline:0;pointer-events:none;z-index:4}
+.guard-buttons{display:flex;flex-wrap:wrap;margin-left:var(--guard-x);margin-right:4px;row-gap:14px}
+
+.fish-readout:has([aria-expanded=true]),.guards:has([aria-expanded=true]){z-index:9}
+
+.status-inspect{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;
+  border:0;border-radius:50%;background:transparent;color:var(--salmon);pointer-events:auto}
+.status-disc{display:grid;place-items:center;position:relative;width:34px;height:34px;border:1px solid var(--rule);border-radius:50%;background:var(--abyss);font-size:.875rem;line-height:1}
+.status-picto{display:block;width:var(--picto-size);height:var(--picto-size);flex:none;background-color:currentColor;
+  -webkit-mask:var(--picto) center / contain no-repeat;mask:var(--picto) center / contain no-repeat}
+[data-picto="energy"]{--picto:url("assets/icons/energy.png")}
+[data-picto="line_hp"]{--picto:url("assets/icons/line_hp.png")}
+[data-picto="fatigue"]{--picto:url("assets/icons/fatigue.png")}
+[data-picto="anger"]{--picto:url("assets/icons/anger.png")}
+[data-picto="fish"]{--picto:url("assets/icons/fish.png")}
+[data-picto="fishing"]{--picto:url("assets/icons/fishing.png")}
+[data-picto="release"]{--picto:url("assets/icons/release.png")}
+[data-picto="event"]{--picto:url("assets/icons/event.png")}
+[data-picto="patience"]{--picto:url("assets/icons/patience.png")}
+[data-picto="shield"]{--picto:url("assets/icons/shield.png")}
+[data-picto="fatigue_shield"]{--picto:url("assets/icons/fatigue_shield.png")}
+[data-picto="tarpon_guard"]{--picto:url("assets/icons/tarpon_guard.png")}
+[data-picto="whispering_stone"]{--picto:url("assets/icons/whispering_stone.png")}
+[data-picto="the_deep_watches"]{--picto:url("assets/icons/the_deep_watches.png")}
+[data-picto="fray_the_line"]{--picto:url("assets/icons/fray_the_line.png")}
+[data-picto="borrowed_vigor"]{--picto:url("assets/icons/borrowed_vigor.png")}
+[data-picto="growing_impatience"]{--picto:url("assets/icons/growing_impatience.png")}
+[data-picto="abyssal_shelter"]{--picto:url("assets/icons/abyssal_shelter.png")}
+[data-picto="undertow"]{--picto:url("assets/icons/undertow.png")}
+[data-picto="tangled_tackle"]{--picto:url("assets/icons/tangled_tackle.png")}
+#fish-effects{color:var(--salmon)}
+.guard-buttons .status-inspect{color:var(--paper)}
+.effect-disc b{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  color:var(--paper);font-size:.92rem;line-height:1;text-align:center}
+.effect-disc b.forecast-value{color:var(--salmon)}
+.fish-status,.guard-buttons{padding-bottom:14px}
+.status-inspect:is(:hover,:focus-visible,[aria-expanded=true]) .status-disc,.status-disc.forecast-value{border-color:currentColor}
+.status-inspect:enabled{cursor:help}
+.status-tooltip{--tip-half:min(7.25rem,calc(50% - 8px));--tip-x:var(--fish-x,46%);position:absolute;top:calc(100% + 3px);
+  left:clamp(calc(var(--tip-half) + 8px),var(--tip-x),calc(100% - var(--tip-half) - 8px));
+  width:calc(2 * var(--tip-half));transform:translateX(-50%);padding:9px 12px;border:1px solid var(--rule);
+  border-radius:6px;background:var(--abyss);font-size:.8rem;line-height:1.35;pointer-events:auto}
+.guards .status-tooltip{--tip-x:calc(var(--guard-x) + 22px);top:auto;bottom:calc(100% + 1px)}
+.status-tooltip strong{color:var(--salmon)}
+.status-tooltip p{margin-top:3px}
+
+.manifest h2{font-size:clamp(1.12rem,2.1cqw,1.8rem);line-height:1.15;letter-spacing:-.04em}
+.manifest-head>span{font-size:.78rem;color:var(--mist)}
+.manifest{position:absolute;right:var(--side-inset);top:var(--side-top);width:var(--hold-width);z-index:2}
+.manifest-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
+.manifest-head>span{white-space:nowrap}
+.objective,.hold-message{font-size:.77rem;line-height:1.32;color:var(--mist)}
+.objective{margin-top:7px;max-width:29ch}
+.stage:is([data-phase=player],[data-phase=deep]) .objective{display:none}
+.stage:not([data-phase=reject]) .hold-kit:not(:has(.hold-actions button:enabled)) .hold-message{display:none}
+.actions,.hold-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions button,.primary,.hold-actions button{
+  min-height:40px;padding:.55rem 1rem;border:1px solid var(--rule);border-radius:999px;
+  background:var(--ink);color:var(--paper);font:700 .83rem/1.1 Orkney,"Segoe UI",sans-serif;
+}
+.actions .primary,.primary{background:var(--salmon);color:var(--abyss);border-color:transparent}
+.actions button:hover,.primary:enabled:hover,.hold-actions button:enabled:hover{border-color:var(--salmon);box-shadow:0 0 0 3px #ffad9b26}
+.actions button:disabled,.primary:disabled,.hold-actions button:disabled{opacity:.55}
+.port-side{position:absolute;left:var(--side-inset);top:var(--side-top);width:clamp(142px,17cqw,248px);z-index:3}
+
+.end-button{position:absolute;left:50%;top:calc(100% * var(--deep-level) + 35px);transform:translateX(-50%);z-index:2;min-width:100px;min-height:44px}
+.card-table{
+  --pile-width:clamp(39px,4cqw,48px);
+  position:absolute;left:50%;top:var(--deep-y);transform:translateX(-50%);z-index:4;
+  display:grid;grid-template-columns:var(--pile-width) minmax(0,max-content) var(--pile-width);
+  grid-template-rows:0;align-items:end;column-gap:clamp(8px,1.7cqw,22px);
+  width:max-content;max-width:calc(100% - 2 * clamp(6px,1.5cqw,26px));height:0;
+  pointer-events:none;
+}
+.pile{position:relative;bottom:27px;display:grid;justify-items:center;align-content:start;gap:3px;color:var(--mist);white-space:nowrap;
+  transform:translate(var(--pile-x),var(--pile-tide,0px))}
+.draw-pile{--pile-x:calc(0px - var(--pile-spread,0px))}
+.discard-pile{--pile-x:var(--pile-spread,0px)}
+.pile strong{color:var(--paper);font-size:1.14rem;line-height:1.1}
+.pile>span{font-size:.72rem}
+.pile-back{width:clamp(23px,2.7cqw,34px);aspect-ratio:4/5;display:block;position:relative;
+  margin:0 5px 4px 0;border:1px solid #aeb9c4;border-radius:3px;background:#374152;
+  box-shadow:2px 2px var(--ink),3px 3px #8491a2,5px 5px var(--ink),6px 6px #8491a2;
+}
+.pile-back::after{content:"";position:absolute;inset:8%;border:1px solid #939fb0;border-radius:2px}
+.pile.is-empty .pile-back{box-shadow:none;opacity:.63}
+#hand{position:relative;z-index:1}
+.presence{position:relative;display:grid;align-items:start;row-gap:12px}
+.readout{border:0;background:transparent;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;
+  padding:0;min-height:44px;width:fit-content;max-width:100%;color:var(--paper);text-align:left}
+.readout small{color:var(--mist)}
+.readout:hover small,.readout[aria-expanded=true] small{color:var(--salmon)}
+
+#reward-menu,#offer,#collection{color:var(--ink);background:var(--paper);width:min(36rem,calc(100% - 1.25rem));max-height:calc(100dvh - 1.5rem);padding:clamp(.8rem,3cqw,2rem);border:1px solid var(--ink);border-radius:.7rem;overflow:auto;overscroll-behavior:contain}
+#offer::backdrop,#collection::backdrop{background:rgb(17 21 34 / .78)}
+#reward-menu::backdrop{background:rgb(17 21 34 / .56);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+
+#offer{max-width:23rem}
+#offer-name{font-size:clamp(1.3rem,3cqw,1.8rem);line-height:1.15;letter-spacing:-.04em}
+#offer-info{margin:.65rem 0 1.2rem}
+
+@container arena (min-width:741px){
+  /* The two readouts flank the fishing area even when the sea extends much farther. */
+  .stage{--side-offset:26rem;--port-width:clamp(142px,17cqw,248px)}
+  .manifest{right:auto;left:min(calc(50% + var(--side-offset)),calc(100% - var(--side-inset) - var(--hold-width)))}
+  .port-side{left:auto;right:min(calc(50% + var(--side-offset)),calc(100% - var(--side-inset) - var(--port-width)));width:var(--port-width)}
+  .presence{justify-items:end}
+  /* Keep the hold, its status and the raised discard pile in separate vertical bands. */
+  .stage:is([data-phase=player],[data-phase=deep]) .manifest{
+    max-width:calc(var(--deep-level) * var(--scene-height) - var(--embedded-shore,calc(var(--water-level) * var(--scene-height))) - 235px);
+  }
+  .stage[data-phase=player] .manifest:has(.hold-actions button:enabled) .perfect-info{display:none}
+}
+@container arena (min-width:741px) and (max-width:950px){
+  .stage{--side-inset:3%}
+  .anger{gap:3px}
+}
+@container arena (max-width:740px){
+  .stage{--water-level:.235;--fish-level:.30;--deep-level:.825;--deep-band-height:100px;--side-inset:5%;
+    --side-top:calc(var(--water-y) + 67px);--hold-width:clamp(112px,28cqw,165px);--scene-height:max(44.5rem,100svh)}
+  .stage:is([data-phase=route],[data-phase=sailing]){
+    --hold-width:clamp(156px,45cqw,216px);--side-top:calc(var(--water-y) + 80px)
+  }
+  .stage:is([data-phase=player],[data-phase=deep]){
+    --side-top:calc(100% * var(--fish-level) + 116px);
+    --hold-width:clamp(126px,calc(var(--scene-height) * .525 - 275px),172px)
+  }
+  .stage:is([data-phase=player],[data-phase=deep]) .perfect-fit{min-height:28px;padding-block:2px;font-size:.81rem}
+  .stage[data-phase=player] .hold-actions{
+    position:absolute;right:calc(100% + 12px);top:66px;
+    width:min(155px,calc(90cqw - var(--hold-width) - 12px));
+  }
+  .stage:is([data-phase=player],[data-phase=deep]) .manifest h2{font-size:.93rem}
+  .stage[data-phase=reject]{--hold-width:clamp(132px,40cqw,196px)}
+  .fish-readout{--readout-gap:10px}
+  .manifest h2{font-size:1.03rem}
+  .manifest-head{gap:3px;margin-bottom:5px}
+  .manifest-head>span{font-size:.7rem}
+  .objective,.hold-message{font-size:.7rem}
+  .port-side{width:min(190px,calc(100% - var(--hold-width) - 3 * var(--side-inset)))}
+  #choices{max-height:39svh}
+  .end-button{min-width:85px}
+  .presence{gap:7px 12px}
+  .readout{gap:3px}
+  .readout small{font-size:.6rem}
+  .anger{gap:2px}
+  .stage .hold-actions button{padding-inline:1px;font-size:.73rem}
+  .hold-actions button{min-height:38px}
+}
+
+@container arena (max-width:480px){
+  /* The icons and values leave room for the curl on narrow screens. */
+  .vessel-hud{--half-width:4.85rem}
+  .vessel-hud .meter-name{font-size:0;gap:0}
+}
+@media(prefers-reduced-motion:reduce){.line-track i{transition:none}}

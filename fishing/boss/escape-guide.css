@@ -1,0 +1,30 @@
+/* Both short hints live with the value or destination they describe. */
+#escape-guide{font-weight:700;line-height:1.28;text-wrap:balance;pointer-events:none}
+#crossing #escape-guide{
+  position:absolute;top:calc(50% + 17px);left:50%;translate:-50% 0;
+  width:max-content;max-width:62%;font-size:clamp(.8rem,1.05cqw,1rem);text-align:center;
+}
+#intent #escape-guide{margin-top:9px;color:var(--paper);font-size:clamp(.75rem,1cqw,.87rem);max-width:24ch}
+#intent:has(#wake-help:not([hidden])) #escape-guide{display:none}
+#intent-wake{transform-origin:left center}
+#wake-trail{
+  position:absolute;bottom:5px;height:3px;background:var(--rust);border-radius:3px;
+  pointer-events:none;opacity:.85;
+}
+#port.is-reachable{color:var(--rust)}
+#hold[data-nudge]{outline:1px solid var(--salmon);outline-offset:3px}
+#hold-note[data-advice]{font-weight:700;text-wrap:balance;color:var(--salmon)}
+@container arena (max-width:740px){
+  #crossing #escape-guide{
+    left:auto;right:20px;translate:none;top:calc(50% + 8px);width:calc(100% - 72px);
+    max-width:none;font-size:clamp(.72rem,2.95cqw,.81rem)
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  #port.is-reachable{animation:shore-light 1.65s ease-in-out infinite}
+  #intent #escape-guide,#hold-note[data-advice],#wake-trail{animation:escape-hint .32s ease-out}
+  #hold{outline:1px solid transparent;outline-offset:3px;transition:outline-color .45s}
+  #stage[data-ready][data-first-hand] :is(#end-turn,.pile){animation:escape-hint .45s ease-out}
+  @keyframes escape-hint{from{opacity:0;translate:0 4px}}
+  @keyframes shore-light{0%,100%{scale:1}50%{scale:1.105;filter:drop-shadow(0 0 4px var(--salmon))}}
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#181c2b">
+  <title>The Escape · Boss playtest</title>
+  <link rel="icon" href="assets/icons/the_deep_watches.png">
+  <link rel="stylesheet" href="portfolio.css?v=story2">
+  <link rel="stylesheet" href="cards.css?v=guide1">
+  <link rel="stylesheet" href="game.css?v=guide1">
+  <link rel="stylesheet" href="escape-guide.css?v=guide1">
+  <link rel="stylesheet" href="story/story.css?v=recap1">
+  <script defer src="catalog.js?v=wake4cap"></script>
+  <script defer src="engine.js?v=wake4cap"></script>
+  <script defer src="fish-art.js"></script>
+  <script defer src="cards.js"></script>
+  <script defer src="hand.js?v=guide1"></script>
+  <script defer src="water.js?v=houle4"></script>
+  <script defer src="vessel.js?v=swell1"></script>
+  <script defer src="crest.js?v=crossing2"></script>
+  <script defer src="departure.js?v=guide1"></script>
+  <script defer src="sea.js?v=guide1"></script>
+  <script defer src="escape-guide.js?v=wake4cap"></script>
+  <script defer src="story/story.js?v=story3"></script>
+  <script defer src="story/recap.js?v=recap1"></script>
+  <script defer src="play.js?v=wake4cap"></script>
+</head>
+<body>
+  <div id="arena">
+  <main class="stage" id="stage" aria-label="The Escape" aria-busy="true" data-phase="player">
+    <canvas class="sea" id="ocean" aria-hidden="true"></canvas>
+    <div id="crossing" aria-label="Race to port">
+      <div id="rail" role="meter" aria-label="Progress to port" aria-valuemin="0">
+        <div id="ticks"></div>
+        <div id="completed"></div>
+        <div id="projection"></div>
+        <i id="wake-trail" hidden aria-hidden="true"></i>
+        <div id="eye-marker" class="racer" aria-hidden="true">
+          <i class="eye"></i>
+          <strong id="gap"></strong>
+        </div>
+        <div id="boat-marker" class="racer" aria-hidden="true">
+          <strong id="progress"></strong>
+        </div>
+        <i id="next-marker" aria-hidden="true"></i>
+      </div>
+      <svg id="port" viewBox="0 0 42 46" width="38" height="42" aria-label="Port" role="img">
+        <g fill="currentColor">
+          <path d="M21 2l9 7H12ZM15 18h12l3 20H12ZM9 36h24l4 4H5Z"/>
+          <path d="M14 9h2v9h-2zm12 0h2v9h-2zM12 17h18v2H12zM3 42h36v1H3z"/>
+        </g>
+        <path d="M14 22l14-4 .5 4-15 4zM13 30l16-4 .6 4-17 4z" fill="#f3f1ed"/>
+        <circle cx="21" cy="13" r="2.6" fill="#d05840"/>
+      </svg>
+      <p id="escape-guide" role="status" aria-atomic="true" hidden></p>
+    </div>
+    <div class="vessel-hud" id="vessel-hud" aria-label="Boat">
+      <div class="vessel-meter" id="energy-meter" role="meter" aria-label="Energy" aria-valuemin="0">
+        <div class="gauge-label"><span class="meter-name"><span class="status-picto" data-picto="energy" aria-hidden="true"></span>Energy</span><b id="energy"></b></div>
+        <div class="energy-track" id="energy-track" aria-hidden="true"></div>
+      </div>
+      <div class="vessel-meter" id="line-meter" role="meter" aria-label="Hull HP" aria-valuemin="0">
+        <div class="gauge-label"><span class="meter-name"><span class="status-picto" data-picto="line_hp" aria-hidden="true"></span>Hull HP</span><b id="line-hp"></b></div>
+        <div class="line-track" aria-hidden="true"><i id="line-fill"></i><span id="line-preview" class="meter-change" hidden></span></div>
+      </div>
+    </div>
+    <section id="battle" aria-label="The chase" tabindex="-1">
+      <div class="guards" id="boat-effects" role="group" aria-label="Active boat effects" hidden>
+        <div class="guard-buttons">
+          <button type="button" class="status-inspect" id="moray-guard" data-help="moray" aria-controls="moray-help" aria-expanded="false" hidden>
+            <span class="status-disc effect-disc" aria-hidden="true"><span class="status-picto" data-picto="shield"></span><b></b></span>
+          </button>
+          <button type="button" class="status-inspect" id="tarpon-guard" data-help="tarpon" aria-controls="tarpon-help" aria-expanded="false" hidden>
+            <span class="status-disc effect-disc" aria-hidden="true"><span class="status-picto" data-picto="tarpon_guard"></span><b></b></span>
+          </button>
+          <button type="button" class="status-inspect" id="stone-effect" aria-label="Whispering Stone" data-help="stone" aria-controls="stone-help" aria-expanded="false" hidden>
+            <span class="status-disc" aria-hidden="true"><span class="status-picto" data-picto="whispering_stone"></span></span>
+          </button>
+        </div>
+        <div class="status-tooltip" id="moray-help" role="tooltip" hidden>
+          <strong>Moray Eel guard</strong><p>Blocks up to <b data-points></b> Hull damage from The Deep. If it blocks damage, draw 1 extra card next turn.</p>
+        </div>
+        <div class="status-tooltip" id="tarpon-help" role="tooltip" hidden>
+          <strong>Tarpon guard</strong><p>Blocks up to <b data-points></b> Hull damage from Rusty Hook or The Deep before your next turn.</p>
+        </div>
+        <div class="status-tooltip" id="stone-help" role="tooltip" hidden>
+          <strong>Whispering Stone</strong><p>For the rest of this escape, each missing Energy costs 3 Hull HP.</p>
+        </div>
+      </div>
+      <div class="card-table" id="deck">
+        <button class="pile draw-pile" id="draw" aria-label="Draw pile"><strong>0</strong><i class="pile-back" aria-hidden="true"></i><span>Draw pile</span></button>
+        <div id="hand" class="hand" role="group" aria-label="Your hand"></div>
+        <button class="pile discard-pile" id="discard" aria-label="Discard pile"><strong>0</strong><i class="pile-back" aria-hidden="true"></i><span>Discard</span></button>
+      </div>
+    </section>
+    <section class="port-side" id="intent" aria-label="The Deep" aria-live="polite" aria-atomic="true">
+      <h2 id="intent-name"></h2>
+      <button id="intent-move" type="button" data-help="wake" aria-controls="wake-help" aria-expanded="false">
+        <span id="intent-text"></span>
+        <span id="intent-wake" hidden></span>
+      </button>
+      <p id="intent-damage" hidden></p>
+      <p id="intent-draw" hidden></p>
+      <div class="status-tooltip" id="wake-help" role="tooltip" hidden>
+        <strong>Wake</strong><p id="wake-note"></p>
+      </div>
+    </section>
+    <aside class="manifest" id="cargo">
+      <div class="manifest-head"><h2>Ship’s hold</h2><span id="filled"></span></div>
+      <div id="hold" class="grid" role="group" aria-label="Release a catch"></div>
+      <p id="hold-note" aria-live="polite" aria-atomic="true"></p>
+    </aside>
+    <button id="end-turn" class="primary end-button"></button>
+    <section id="ending" class="story" aria-labelledby="story-line" hidden>
+      <div class="story-layout">
+        <div class="story-art"></div>
+        <div class="story-caption">
+          <div id="story-copy" aria-live="polite" aria-atomic="true">
+            <p id="story-speaker"></p>
+            <h1 id="story-line"></h1>
+          </div>
+          <div class="actions"><button type="button" class="primary" id="again"></button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+  <dialog id="offer" aria-labelledby="offer-name" aria-describedby="offer-info">
+    <h2 id="offer-name"></h2>
+    <div id="offer-info"></div>
+    <div class="actions">
+      <button id="cancel" autofocus>Keep</button>
+      <button class="primary" id="release">Release</button>
+    </div>
+  </dialog>
+  <dialog id="collection" aria-labelledby="pile-name">
+    <header class="actions"><h2 id="pile-name"></h2><button id="close-pile" autofocus>Close</button></header>
+    <div id="contents"></div>
+  </dialog>
+</body>
+</html>
