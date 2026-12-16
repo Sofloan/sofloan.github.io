@@ -418,7 +418,7 @@
 
     function closeGaps(move) {
       const slotWidth = (fraction,offset) => ({
-        flexBasis:cardWidth*fraction+'px', marginInlineStart:2.5*fraction+'px',
+        width:cardWidth*fraction+'px', marginInlineStart:2.5*fraction+'px',
         marginInlineEnd:2.5*fraction+'px', offset, easing:'ease-in-out'
       });
       const settings = {duration:timing.settle, fill:'both'};

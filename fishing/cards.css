@@ -226,7 +226,9 @@
 .tidal-slot {
   --tide: 0px;
   position: relative;
-  flex: 0 0 var(--card-w);
+  /* Firefox needs an explicit width for this absolute card to size the hand's grid column. */
+  flex: none;
+  width: var(--card-w);
   min-width: 0;
   height: calc(var(--card-h) + 24px);
   margin-bottom: 8px;
@@ -236,7 +238,7 @@
   pointer-events: none;
 }
 .tidal-slot.is-new-slot {
-  flex-basis: 0;
+  width: 0;
   margin-inline: 0;
 }
 .tidal-slot.is-new-slot,
