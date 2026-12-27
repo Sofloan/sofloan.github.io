@@ -2,6 +2,7 @@
 @font-face{font-family:Orkney;src:url('fonts/Orkney-Regular.otf') format('opentype');font-weight:400;font-display:swap}
 @font-face{font-family:Orkney;src:url('fonts/Orkney-Medium.otf') format('opentype');font-weight:500;font-display:swap}
 @font-face{font-family:Orkney;src:url('fonts/Orkney-Bold.otf') format('opentype');font-weight:700;font-display:swap}
+@font-face{font-family:Gosha;src:url('assets/wlv-01/gosha-regular.otf') format('opentype');font-weight:400;font-display:swap}
 
 :root{
   --night:#252a3d;
@@ -176,6 +177,50 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--peach);outline-offs
 .case-story-art .case-media figcaption{color:var(--muted-dark)}
 .case-story-art .case-media button{background:transparent}
 .case-story-art .case-media img{max-height:40rem;object-fit:contain}
+
+/* In-story carousel and embedded camera, inside the standard project panel. */
+.project-card.is-landscape img,.has-prototype .case-cover{object-position:center 53%}
+.has-prototype .case-story{align-items:center}
+.case-carousel{min-width:0;width:100%}
+.case-carousel button{background:transparent;color:var(--night);padding:0;border:0;display:grid;place-items:center}
+.case-carousel button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.carousel-view{width:100%;aspect-ratio:4/3;position:relative;touch-action:pan-y pinch-zoom;cursor:zoom-in}
+.carousel-view img{position:absolute;max-height:100%;width:auto;height:auto;user-select:none;border-radius:clamp(12px,2vw,20px)}
+.carousel-controls,.carousel-dots{display:flex;align-items:center;justify-content:center}
+.carousel-controls{margin-top:6px;gap:clamp(2px,1.2vw,12px)}
+.carousel-controls button{width:44px;height:44px}
+.carousel-controls button:hover{color:var(--red)}
+.carousel-controls svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.carousel-controls button:first-child svg{transform:rotate(180deg)}
+.carousel-dots button{width:clamp(24px,3vw,30px)}
+.carousel-dots button::before{content:"";width:6px;height:6px;background:#b8b9bc;border-radius:50%}
+.carousel-dots button[aria-pressed=true]::before{background:var(--night);width:9px;height:9px}
+.carousel-dots button:hover::before{background:var(--red)}
+/* Leave room for the sticky back button above the full 5:3 viewfinder. */
+.has-prototype .case-body{max-width:min(var(--max),calc(max(300px,(100svh - 6rem) * 5 / 3) + 2 * var(--page)));padding-block:clamp(2rem,4.5vw,4.5rem) clamp(2.625rem,5vw,4.5rem)}
+.prototype-label{color:var(--peach);font-size:.875rem;line-height:1.6;font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin:0 0 1rem}
+.case-prototype{display:block;width:100%;aspect-ratio:5/3;border:0;border-radius:clamp(5px,1.3vw,16px);background:#050505}
+.case-references{margin-top:clamp(2.25rem,5vw,4rem)}
+.reference-list{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px min(1.7vw,27px);align-items:start}
+.reference-list a{display:grid;gap:8px;font-size:clamp(.75rem,1.38vw,.9375rem);line-height:1.4;color:var(--muted);text-decoration:none}
+.reference-list a:is(:hover,:focus-visible){color:var(--cream)}
+.reference-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.reference-list img,.reference-sample{display:block;width:100%;height:min(12vw,190px);object-fit:contain;background:#050505;border-radius:clamp(6px,1.1vw,12px)}
+.reference-list a>img{object-fit:cover;object-position:center 58%}
+.reference-sample{display:grid;place-items:center;background:var(--paper);color:var(--night);font:400 min(6.8vw,108px)/1 Gosha,monospace;letter-spacing:-.07em}
+@media(min-width:665px) and (max-width:979px){
+  .has-prototype .case-story{gap:3.5vw;grid-template-columns:1fr 1fr}
+  .has-prototype .case-description{font-size:clamp(15px,1.94vw,16.8px);line-height:1.55}
+}
+@media(max-width:664px){
+  .has-prototype .case-story{grid-template-columns:1fr;gap:1.75rem;padding-block:3rem 1.875rem}
+  .carousel-dots button{width:clamp(24px,7.8vw,36px)}
+  .reference-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+  .reference-list a:first-child{grid-column:span 2}
+  .reference-pair{gap:12px}
+  .reference-list img,.reference-sample{height:25vw}
+  .reference-sample{font-size:12vw}
+}
 .case-links{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;max-width:22rem}
 .case-gallery-section{margin-top:clamp(1.5rem,3vw,3rem)}
 .gallery-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.7rem;color:var(--muted);font-size:.7rem}

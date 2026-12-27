@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WLV-01 · Interactive prototype</title>
+  <link rel="stylesheet" href="camera.css">
+  <script defer src="camera.js?v=lake"></script>
+</head>
+<body>
+<div id="wlv-vern" lang="en">
+  <div class="lab">
+    <div class="display" role="group" aria-label="WLV-01 · Standard" tabindex="-1">
+      <div class="power" role="img" aria-label="Battery 76%"></div>
+      <div class="well">
+        <div class="view">
+          <button class="ground" aria-label="Choose a detail to inspect. Use the arrow keys to move the inspection point.">
+            <canvas width="640" height="480" class="image"></canvas>
+            <canvas width="640" height="480" class="marks"></canvas>
+          </button>
+          <div class="mask" aria-hidden="true"></div><div class="aim"></div><div class="secondary"></div>
+          <div class="reading hud" role="group" aria-label="Exposure"><canvas width="320" height="84" aria-label="Live histogram"></canvas><div class="numbers"></div></div>
+          <button class="glass" hidden aria-label="Drag to move the loupe.">
+            <canvas width="364" height="364"></canvas>
+          </button>
+          <div class="state" role="status"></div>
+          <div class="noti" role="status" aria-live="polite"></div>
+          <div class="blink" hidden></div>
+        </div>
+      </div>
+      <button type="button" class="menuShade" aria-label="Go back" tabindex="-1" hidden></button>
+      <div class="qbody" id="wlv-vern-panels" role="region" aria-label="Camera settings" hidden></div>
+      <div class="echo" aria-hidden="true"><small></small><b></b></div>
+      <div class="pullMode" aria-hidden="true"><i></i><span>Macro</span></div>
+      <div class="strip" role="group" aria-label="Thumb controls"></div>
+      <button type="button" class="menuToggle" aria-controls="wlv-vern-panels" aria-expanded="false" data-k="menu">
+        <span class="toggleInk"><svg class="menuMark" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 1h7.5v7.5H1zM11.5 1H19v7.5h-7.5zM1 11.5h7.5V19H1zM11.5 11.5h2.3l-2.3 5.3zm0 7.5 3.3-7.5h2.1L13.6 19zm3.4 0 3.3-7.5h.8v3l-2 4.5z"/></svg><svg class="backMark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M10 2L2 10l8 8M2 10h16"/></svg><span class="toggleLabel">MENU</span></span>
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -14,6 +14,7 @@ let lightboxImages = [];
 let lightboxIndex = 0;
 let lightboxReturnFocus = null;
 let disposeGallery = () => {};
+let selectCarouselImage = null;
 const pageRegions = [...document.querySelectorAll('.header-band, main, .footer-band, .skip-link')];
 
 function escapeHTML(value = '') {
@@ -46,9 +47,9 @@ function setupFilters() {
 
 function projectCard(project, number) {
   const year = project.year ? ` · ${escapeHTML(project.year)}` : '';
-  const sizeClass = project.cardLayout === 'icon' ? ' is-icon' : '';
+  const sizeClass = project.cardLayout === 'icon' ? ' is-icon' : project.cardLayout === 'wide' ? ' is-landscape' : '';
   return `<article class="project-card${sizeClass}" data-project="${project.id}" data-company="${escapeHTML(project.company)}">
-    <button type="button" data-project-id="${project.id}" aria-label="Open ${escapeHTML(project.title)} project">
+    <button type="button" data-project-id="${project.id}"${project.slug ? ` data-project-slug="${escapeHTML(project.slug)}"` : ''} aria-label="Open ${escapeHTML(project.title)} project">
       <img src="${escapeHTML(project.thumbnail)}" alt="" loading="lazy">
       <span class="card-wash" aria-hidden="true"></span>
       <span class="card-number">${String(number).padStart(2, '0')}</span>
@@ -113,6 +114,7 @@ function layoutProjectCards() {
   const columns = window.matchMedia('(max-width:640px)').matches ? 2 : 3;
   const featured = cards[0]?.dataset.project === String(projects[0].id);
   const plan = projectTilePlan(cards.length, featured, columns);
+  if (cards.length === 1 && cards[0].classList.contains('is-landscape')) plan[0].w = 2;
   const gap = parseFloat(getComputedStyle(projectIndex).columnGap) || 0;
   projectIndex.style.setProperty('--tile-unit', `${(projectIndex.clientWidth-gap*(columns-1))/columns}px`);
   cards.forEach((card,i) => {
@@ -140,6 +142,41 @@ function buildMedia(project, items) {
   }).join('');
 }
 
+function buildCarousel(label, images) {
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+  return `<div class="case-carousel" role="region" aria-label="${escapeHTML(label)}" aria-roledescription="carousel">
+    <button class="carousel-view" type="button" aria-live="polite" data-lightbox-index="0">
+      ${images.map((image, i) => `<img src="${escapeHTML(image.src)}" alt="${escapeHTML(image.alt)}" draggable="false"${i ? ' hidden fetchpriority="low"' : ''}>`).join('')}
+    </button>
+    <div class="carousel-controls">
+      <button type="button" aria-label="Previous image">${arrow}</button>
+      <div class="carousel-dots" role="group" aria-label="Select a photo">
+        ${images.map((image, i) => `<button type="button" aria-label="${i+1} / ${images.length} · ${escapeHTML(image.alt)}"></button>`).join('')}
+      </div>
+      <button type="button" aria-label="Next image">${arrow}</button>
+    </div>
+  </div>`;
+}
+
+function buildPrototype(project) {
+  const references = (project.references || []).map(ref => {
+    const pictures = (ref.images || []).map(image => `<img loading="lazy" src="${escapeHTML(image.src)}" alt="${escapeHTML(image.alt)}">`).join('');
+    const sample = `<span class="reference-sample" aria-hidden="true">${escapeHTML(ref.sample)}</span>`;
+    return `<a href="${escapeHTML(ref.url)}" target="_blank" rel="noopener noreferrer">
+      ${ref.images?.length > 1 ? `<span class="reference-pair">${pictures}</span>` : pictures || sample}
+      <span>${escapeHTML(ref.label)}</span>
+    </a>`;
+  }).join('');
+  return `<section aria-labelledby="prototypeTitle">
+    <h3 class="prototype-label" id="prototypeTitle">Interactive prototype</h3>
+    <iframe class="case-prototype" loading="lazy" title="${escapeHTML(project.title)} interactive prototype" src="${escapeHTML(project.prototype)}"></iframe>
+  </section>
+  ${references ? `<section class="case-references" aria-labelledby="referencesTitle">
+    <h3 class="prototype-label" id="referencesTitle">References</h3>
+    <div class="reference-list">${references}</div>
+  </section>` : ''}`;
+}
+
 function openProject(project, trigger) {
   if (!project) return;
   disposeGallery();
@@ -152,13 +189,14 @@ function openProject(project, trigger) {
   const links = (project.links || []).map((link, index) => `<a class="pill-button${index === 0 ? ' pill-primary' : ''}" href="${escapeHTML(link.url)}" target="_blank" rel="noopener">${escapeHTML(link.label)}</a>`).join('');
   const narrative = project.narrative?.length ? project.narrative : (project.summary || project.description || '').split(/\n\s*\n/);
 
-  panelContent.innerHTML = `<article>
+  const storyArt = project.carousel ? buildCarousel(project.carousel, lightboxImages) : storyMedia ? `<div class="case-story-art">${buildMedia(project, [storyMedia])}</div>` : '';
+  panelContent.innerHTML = `<article${project.prototype ? ' class="has-prototype"' : ''}>
     <header class="case-hero">
       <div class="case-heading">
         <h2 id="panelTitle">${escapeHTML(project.headingTitle || project.title)}${project.subtitle ? ` <span class="case-subtitle">${escapeHTML(project.subtitle)}</span>` : ''}</h2>
       </div>
       <div class="case-art${project.coverFormat === 'square' ? ' is-square' : ''}" data-wave-fill="night" data-wave-edges="top bottom">
-        <img class="case-cover" src="${escapeHTML(project.cover || project.thumbnail)}" alt="${escapeHTML(project.title)}">
+        <img class="case-cover" src="${escapeHTML(project.cover || project.thumbnail)}" alt="${escapeHTML(project.coverAlt || project.title)}">
       </div>
     </header>
     <div class="case-meta case-container${links ? ' has-links' : ''}">
@@ -171,15 +209,18 @@ function openProject(project, trigger) {
     <section class="case-narrative" aria-label="My contribution" data-wave-fill="night" data-wave-edges="top bottom">
       <div class="case-story case-container${storyMedia ? '' : ' is-text-only'}">
         <div class="case-copy">${narrative.map(paragraph => `<p class="case-description">${escapeHTML(paragraph)}</p>`).join('')}${project.credit ? `<p class="case-credit">${escapeHTML(project.credit)}</p>` : ''}</div>
-        ${storyMedia ? `<div class="case-story-art">${buildMedia(project, [storyMedia])}</div>` : ''}
+        ${storyArt}
       </div>
     </section>
     <div class="case-body case-container">
-      ${galleryMedia.length ? `<section class="case-gallery-section" aria-label="Project gallery"><div class="case-gallery">${buildMedia(project, galleryMedia)}</div></section>` : ''}
+      ${project.prototype ? buildPrototype(project) : ''}
+      ${!project.carousel && galleryMedia.length ? `<section class="case-gallery-section" aria-label="Project gallery"><div class="case-gallery">${buildMedia(project, galleryMedia)}</div></section>` : ''}
     </div>
   </article>`;
 
   disposeGallery = window.PortfolioGallery?.mount(panelContent.querySelector('.case-gallery')) || (() => {});
+  selectCarouselImage = project.carousel ? window.PortfolioGallery.mountCarousel(panelContent.querySelector('.case-carousel')) : null;
+  panelContent.querySelector('.case-prototype')?.addEventListener('portfolio:close-project', closeProject);
 
   projectPanel.classList.add('is-open');
   projectPanel.inert = false;
@@ -193,12 +234,16 @@ function openProject(project, trigger) {
 function closeProject() {
   if (lightbox.classList.contains('is-open')) closeLightbox();
   disposeGallery();
+  selectCarouselImage = null;
   panelContent.replaceChildren();
   projectPanel.classList.remove('is-open');
   projectPanel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('panel-open');
   projectPanel.inert = true;
   pageRegions.forEach(region => { region.inert = false; });
+  if (returnFocus?.dataset.projectSlug && location.hash === '#' + returnFocus.dataset.projectSlug) {
+    history.replaceState(history.state, '', '#projects');
+  }
   if (returnFocus) returnFocus.focus({ preventScroll: true });
 }
 
@@ -230,7 +275,9 @@ function closeLightbox() {
   lightbox.classList.remove('is-open');
   lightbox.setAttribute('aria-hidden', 'true');
   projectPanel.inert = false;
+  selectCarouselImage?.(lightboxIndex);
   if (lightboxReturnFocus) lightboxReturnFocus.focus({ preventScroll: true });
+  lightboxReturnFocus = null;
 }
 
 window.addEventListener('portfolio:open-project', event => {
@@ -268,3 +315,14 @@ document.addEventListener('keydown', event => {
 setupFilters();
 renderIndex();
 applyFilters();
+
+function openLinkedProject() {
+  const project = projects.find(item => item.slug && location.hash === '#' + item.slug);
+  if (!project || projectPanel.classList.contains('is-open')) return;
+  const trigger = projectIndex.querySelector(`[data-project-id="${project.id}"]`);
+  if (trigger.closest('[hidden]')) companyFilters.querySelector('[data-company="all"]').click();
+  trigger.scrollIntoView({ block: 'center', behavior: 'instant' });
+  openProject(project, trigger);
+}
+window.addEventListener('hashchange', openLinkedProject);
+openLinkedProject();

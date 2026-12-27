@@ -53,5 +53,51 @@ window.PortfolioGallery = (() => {
       gallery.removeEventListener('loadedmetadata', schedule, true);
     };
   }
-  return Object.freeze({ rows, mount });
+  // Keep the same image selected when returning from the enlarged view.
+  function mountCarousel(carousel) {
+    const surface = carousel.querySelector('.carousel-view');
+    const pictures = [...surface.querySelectorAll('img')];
+    const dots = [...carousel.querySelectorAll('.carousel-dots button')];
+    const [prev, next] = carousel.querySelectorAll('.carousel-controls > button');
+    let current = 0, start = null, swiped = false;
+    function show(index) {
+      current = (index + pictures.length) % pictures.length;
+      pictures.forEach((image, i) => {
+        image.hidden = i !== current;
+        dots[i].setAttribute('aria-pressed', String(i === current));
+      });
+      surface.dataset.lightboxIndex = current;
+      surface.setAttribute('aria-label', `Enlarge image ${current + 1} of ${pictures.length}. ${pictures[current].alt}`);
+    }
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    carousel.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      show(current + (event.key === 'ArrowRight' ? 1 : -1));
+      if (dots.includes(event.target)) dots[current].focus({ preventScroll: true });
+    });
+    surface.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      swiped = false;
+      start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      surface.setPointerCapture(event.pointerId);
+    });
+    surface.addEventListener('pointercancel', () => { start = null; });
+    surface.addEventListener('pointerup', event => {
+      if (event.pointerId !== start?.id) return;
+      const dx = event.clientX - start.x, dy = event.clientY - start.y;
+      start = null;
+      swiped = Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.3;
+      if (swiped) show(current + (dx < 0 ? 1 : -1));
+    });
+    surface.addEventListener('click', event => {
+      if (swiped && event.detail) event.stopPropagation();
+      swiped = false;
+    });
+    show(0);
+    return show;
+  }
+  return Object.freeze({ rows, mount, mountCarousel });
 })();

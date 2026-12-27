@@ -22,10 +22,68 @@ const portfolioCompanies = [
   {
     "id": "SecretVerse Studio",
     "label": "SecretVerse Studio"
+  },
+  {
+    "id": "Personal projects",
+    "label": "Personal projects"
   }
 ];
 
 const projects = [
+  {
+    "id": 19,
+    "slug": "wlv-01",
+    "title": "WLV-01",
+    "company": "Personal projects",
+    "context": "Personal project · Photography",
+    "role": "UI/UX Designer · 3D Modeller",
+    "contribution": "Camera body, folding hood and touchscreen controls",
+    "summary": "I modelled the WLV‑01 camera body from scratch in Fusion 360 and redesigned the controls so I could adjust ISO and shutter speed with one thumb.",
+    "cardLayout": "wide",
+    "thumbnail": "assets/wlv-01/card.webp",
+    "cover": "assets/wlv-01/camera.webp",
+    "coverAlt": "The assembled WLV-01 camera with a manual lens, resting in my hand.",
+    "links": [
+      {
+        "label": "Original WLV-01",
+        "url": "https://camerahacksbymalcolmjay.com/products/monochrome-waist-level-camera"
+      }
+    ],
+    "narrative": [
+      "I love photography and tinkering with my gear. I backed Malcolm-Jay’s WLV‑01 on Kickstarter because it came with printable parts and source code. I modelled the entire camera body from scratch in Fusion\u00a0360 to suit the way I shoot.",
+      "My folding hood cuts glare but leaves less than 20\u00a0mm of touchscreen within reach. I turned the camera’s slider into a dial so I could adjust ISO and shutter speed with my right thumb while keeping my left hand on the focus ring."
+    ],
+    "carousel": "My camera body and folding hood",
+    "media": [
+      { "type": "image", "src": "assets/wlv-01/screen.webp", "caption": "The narrow strip of touchscreen accessible beside the hood." },
+      { "type": "image", "src": "assets/wlv-01/in-use.webp", "caption": "Left hand on the focus ring, right thumb next to the screen." },
+      { "type": "image", "src": "assets/wlv-01/open-hood.webp", "caption": "The folding hood open for shooting." },
+      { "type": "image", "src": "assets/wlv-01/folded-hood.webp", "caption": "The hood folded flat against the camera." },
+      { "type": "image", "src": "assets/wlv-01/fusion-360.webp", "caption": "My model of the camera body in Fusion 360." },
+      { "type": "image", "src": "assets/wlv-01/grille.webp", "caption": "The honeycomb grille in the textured shell." }
+    ],
+    "prototype": "assets/wlv-01/prototype.html",
+    "references": [
+      {
+        "label": "Original UI · Malcolm-Jay",
+        "url": "https://camerahacksbymalcolmjay.com/products/monochrome-waist-level-camera",
+        "images": [
+          { "src": "assets/wlv-01/original-ui.webp", "alt": "Original WLV-01 viewfinder" },
+          { "src": "assets/wlv-01/original-slider.webp", "alt": "Original right-hand slider" }
+        ]
+      },
+      {
+        "label": "TP–7 · teenage engineering",
+        "url": "https://teenage.engineering/products/tp-7",
+        "images": [{ "src": "assets/wlv-01/tp7.webp", "alt": "TP–7 recorder, press photo by teenage engineering" }]
+      },
+      {
+        "label": "Gosha Sans · Pangram Pangram",
+        "url": "https://pangrampangram.com/products/gosha-sans",
+        "sample": "1/250"
+      }
+    ]
+  },
   {
     "id": 12,
     "title": "Hunter Franchise",
@@ -1308,5 +1366,5 @@ const projects = [
 ];
 
 // Editorial order: recent design leadership, original work, then earlier collaborations.
-const projectPriority = [15, 18, 12, 8, 13, 16, 17, 4, 9, 10, 11, 14, 7, 5, 6];
+const projectPriority = [15, 18, 12, 8, 13, 16, 19, 17, 4, 9, 10, 11, 14, 7, 5, 6];
 projects.sort((a, b) => projectPriority.indexOf(a.id) - projectPriority.indexOf(b.id));
