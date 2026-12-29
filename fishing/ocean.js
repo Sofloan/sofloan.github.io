@@ -19,6 +19,7 @@
 
   function create(canvas, {onFrame, endTurnButton, entryBoatX, entryHeading, entryTurn} = {}) {
     const ctx = canvas.getContext('2d');
+    const depths = window.frameElement?.connectDepths?.(canvas);
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const ship = window.FishingVessel.create({direction:entryHeading, turn:entryTurn, onReady:()=>paint()});
     const foam = window.ShipWater.create(surface);
@@ -63,6 +64,7 @@
 
     // Both the painted edge and the card rail sample this curve, in stage pixels.
     function waveAt(x) {
+      if (depths) return depths.waveAt(x);
       const u = x / (width || 1);
       return amplitude * (.65 * Math.sin(u * 11.7 - time * .43)
         + .29 * Math.sin(u * 24.4 + time * .29) + .15 * Math.sin(u * 43.2 - time * .31));
@@ -104,6 +106,7 @@
     }
 
     function eyeAt(clientX, clientY, touch) {
+      if (depths) return depths.eyeAt(clientX,clientY,touch);
       const box = canvas.getBoundingClientRect();
       if (!box.width || !box.height) return null;
       const px = (clientX - box.left) * width / box.width;
@@ -372,7 +375,10 @@
         if (!motion.matches && !departure && phase!=='lost') {
           foam.draw(ctx,boatX,pose,ship.turn,dt,recoil);
         }
-        drawDeep();
+        if (depths) {
+          deepY = height * deepLevel;
+          depths.reveal(ctx, deepY, width, height);
+        } else drawDeep();
         if (phase === 'player' || phase === 'deep') {
           drawLine(lineX, lineY, fishX + mouthOffsetX, fishY + mouthOffsetY, Math.max(0, bite, tug, preview, current));
           const landed = ageOf('caught') - .25;
@@ -388,7 +394,7 @@
         deepY = height * deepLevel;
       }
       onFrame?.({boatX, boatY, mastY, lineX, fishX, fishY, spots, deepY, waveAt, surfaceOffsetAt});
-      if (ctx && quiet<1) drawEyes(boatX, boatY);
+      if (ctx && !depths && quiet<1) drawEyes(boatX, boatY);
       if (departure?.ready && quiet===1) {
         const ready=departure.ready;
         departure.ready=null;

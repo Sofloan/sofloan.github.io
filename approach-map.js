@@ -87,6 +87,11 @@
     title.id = 'title-' + stage.id;
     heading.append(title);
     panel.append(heading, element('p', 'method-description', stage.description));
+    const proof=document.createElement('a');
+    proof.className='proof-example';
+    proof.href='#'+stage.caseHash;
+    proof.textContent=stage.caseName+' ↗';
+    panel.querySelector('.method-description').appendChild(proof);
     detail.append(panel);
     panels.push(panel);
   });

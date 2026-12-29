@@ -3,42 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Florian Legros — game and level designer. Building worlds with an artist’s eye. Explore games, immersive experiences and the skills behind them.">
-  <meta name="theme-color" content="#1d2131">
+  <meta name="description" content="Florian Legros, Game &amp; Level Designer. Explore Roblox and mixed reality games, level layouts and interaction prototypes.">
+  <meta name="theme-color" content="#f3f1ed">
   <title>Florian Legros · Game &amp; Level Designer</title>
   <link rel="icon" href="favicon.ico">
   <link rel="preload" href="fonts/Orkney-Regular.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="styles.css?v=wlv-01">
+<link rel="stylesheet" href="editorial.css?v=hub-photo-1">
 </head>
 <body>
   <a class="skip-link" href="#projects">Skip to projects</a>
 
-  <div class="header-band">
+  <div class="header-band" data-wave-fill="night" data-wave-edges="bottom">
     <header class="site-header" id="top">
       <a class="identity" href="#top" aria-label="Florian Legros, home">
         <span class="identity-name">Florian Legros</span>
       </a>
-      <nav aria-label="Main navigation">
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
-        <a class="nav-cv" href="https://drive.google.com/file/d/1NS_8CqsjP3LBH3KQraDzgRyatqdyr2n4/view?usp=drive_link" target="_blank" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v5h4M9 12h6M9 16h6"/></svg>View CV</a>
-      </nav>
+      <nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#profile">About</a><a href="#contact">Contact</a><a class="nav-cv" target="_blank" rel="noopener" href="cv/Florian-Legros-EN.pdf" aria-label="CV in English">CV EN</a><a class="nav-cv" target="_blank" rel="noopener" href="cv/Florian-Legros-FR.pdf" aria-label="CV in French">CV FR</a></nav>
     </header>
   </div>
 
   <main>
-    <section class="profile-band" id="profile" aria-labelledby="hero-title" data-wave-fill="night" data-wave-edges="top bottom">
-      <div class="profile-shell">
-        <div class="profile-intro">
-          <div class="profile-lead">
-          <h1 id="hero-title"><span>Game &amp; Level Designer</span><em>Building worlds with an artist’s eye.</em></h1>
-          </div>
-          <p class="profile-summary">Self-taught in game creation and trained in art and design, I shape experiences through creative processes, arts and game design.</p>
-        </div>
 
+<section class="projects-band" id="projects" aria-labelledby="hero-title">
+ <div class="projects-shell">
+   <div class="spotlead">
+     <div><p class="discipline">Roblox & mixed reality</p><h1 id="hero-title">Game &amp; Level Designer</h1></div>
+     <p>I see a dozen worlds in a single brief. I can take the creative lead on the one we build, shaping how it looks, feels and plays.</p>
+   </div>
+   <div class="project-filter" aria-label="Filter projects"><div class="filter-list" id="companyFilters"></div><p id="projectCount" aria-live="polite"></p></div>
+   <div class="project-mosaic" id="projectIndex"></div>
+ </div>
+</section>
+<section class="profile-band" id="profile" aria-labelledby="aboutTitle" data-wave-fill="night" data-wave-edges="top bottom">
+ <div class="profile-shell">
+  <div class="about-grid"><div><p class="discipline">About me</p><h2 id="aboutTitle">From a sketch<br>to a playable space.</h2><p>I draw the worlds I daydream about. I make games so you can step inside them. I got my start on Roblox in 2009, designing spaces and the ways players could interact with them.</p><p>Studying art and design taught me to sketch several versions of an idea before deciding which one to take further. I still work that way on Roblox games, mixed reality levels and my own illustrations and prototypes.</p></div>
+   <div class="craft-note"><a href="#wlv-01" class="camera-pic"><img src="assets/wlv-01/card.webp" alt="My redesign of the WLV-01 camera body, shown in the palm of my hand" loading="lazy"></a><div><h3>On my workbench</h3><p>I’m an amateur photographer and a maker. The WLV-01 gave me a chance to tailor something as complex as a camera to the way I shoot. I reshaped the body to fit my hands and put the exposure controls within reach of my thumb.</p><a href="#wlv-01">Try the WLV-01 ↗</a></div></div></div>
         <div class="method" id="approach" aria-labelledby="method-title">
           <div class="method-copy">
-            <h2 id="method-title">What I bring to an experience.</h2>
+            <h2 id="method-title">How I work.</h2>
           </div>
           <div class="method-workflow">
             <div class="method-map" id="methodMap" role="group" aria-label="Skills by production stage">
@@ -67,22 +70,6 @@
       </div>
     </section>
 
-    <section class="projects-band" id="projects" aria-labelledby="projects-title">
-      <div class="projects-shell">
-        <header class="projects-header">
-          <div>
-            <h2 id="projects-title">Worlds, games<br>and experiences.</h2>
-          </div>
-        </header>
-
-        <div class="project-filter" aria-label="Filter projects by studio or context">
-          <div class="filter-list" id="companyFilters"></div>
-          <p id="projectCount" aria-live="polite"></p>
-        </div>
-
-        <div class="project-mosaic" id="projectIndex"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer-band" id="contact" data-wave-fill="night" data-wave-edges="top">
@@ -100,12 +87,12 @@
         <nav class="footer-navigation" aria-label="Footer navigation">
           <a href="#projects">Projects</a>
           <a href="#profile">Profile</a>
-          <a class="footer-cv" href="https://drive.google.com/file/d/1NS_8CqsjP3LBH3KQraDzgRyatqdyr2n4/view?usp=drive_link" target="_blank" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v5h4M9 12h6M9 16h6"/></svg>View CV</a>
+          <a class="footer-cv" target="_blank" rel="noopener" href="cv/Florian-Legros-EN.pdf" aria-label="CV in English">CV EN</a><a class="footer-cv" target="_blank" rel="noopener" href="cv/Florian-Legros-FR.pdf" aria-label="CV in French">CV FR</a>
         </nav>
       </div>
       <div class="footer-meta">
         <span>Florian Legros · 2026</span>
-        <span>Game design · Creative direction · Immersive experiences</span>
+        <span>Game &amp; Level Designer · Roblox &amp; mixed reality</span>
       </div>
       </div>
     </div>
@@ -126,18 +113,18 @@
     <span id="lightboxCount" class="lightbox-count"></span>
   </div>
 
-  <script src="project-data.js?v=wlv-01"></script>
-  <script src="approach-data.js?v=20260919-sea-settling"></script>
+  <script src="project-data.js?v=sheets-5"></script>
+  <script src="approach-data.js?v=hub-photo-1"></script>
   <script src="motion.js?v=20261001-zombie-swarm"></script>
-  <script src="approach-map.js?v=20260919-sea-settling"></script>
+  <script src="approach-map.js?v=hub-photo-1"></script>
   <script src="gallery.js?v=wlv-01"></script>
-  <script src="app.js?v=wlv-01"></script>
+  <script src="app.js?v=hub-photo-1"></script>
   <script src="title-motion.js?v=20260922-cloud-depth"></script>
-  <script src="separator-motion.js?v=20261129-footer-frame"></script>
+  <script src="separator-motion.js?v=shore-3"></script>
   <script src="fishing-game.js?v=20260919-sea-settling"></script>
   <script src="fishing/vessel.js?v=20261214-vessel"></script>
   <script src="fishing/ship-water.js?v=ship-water1"></script>
   <script src="fishing-view.js?v=ship-water1"></script>
-  <script src="fishing-dock.js?v=ship-water1"></script>
+  <script src="fishing-dock.js?v=shore-3"></script>
 </body>
 </html>

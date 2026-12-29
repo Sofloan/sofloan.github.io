@@ -4,7 +4,11 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const waterListeners = new Set();
   let waterSurface = null, boatFocus = null, seaUnrest = 0, seaBite = 0, toothSeed = 0, stormTime = 0;
+  const dock = document.getElementById('paper-boat');
+  let depthSurface;
   window.PortfolioWater = Object.freeze({
+    footerOffset(x) { return depthSurface ? motion.wavePoint({...depthSurface,x,y:0}).y : 0; },
+    trackDepths(x,y) { pointer.x=x; pointer.y=y; pointer.active=true; },
     setBoat(x, unrest = 0, bite = 0, seed = 0, storm = 0) { boatFocus = x; seaUnrest = unrest; seaBite = bite; toothSeed=seed; stormTime=storm; },
     subscribe(listener) {
       waterListeners.add(listener);
@@ -25,6 +29,8 @@
   const decorations=new WeakMap();
   const decorVisibility=new IntersectionObserver(changes=>{for(const change of changes){const item=decorations.get(change.target);if(item)item.decorVisible=change.isIntersecting;}update();});
   function drawDepths(item,surface,time) {
+    depthSurface=surface;
+    const playing=dock?.dataset.expanded==='true';
     const bounds=pointer.active?item.svg.getBoundingClientRect():null;
     const gazeBlend=1-Math.exp(-Math.max(0,time-(item.gazeTime??time))*14);item.gazeTime=time;
     let teeth='';
@@ -41,11 +47,18 @@
     const eyeCount=item.width<620?2:4;
     item.eyes.forEach((eye,i)=>{
       const start=1+i*2.3, age=time-start, period=13+i*1.3;
-      const presence=!reduced.matches&&i<eyeCount&&age>=0&&age%period<5.2?1:0;
+      // Overlap appearances during play so an eye remains available to double-tap.
+      const watching=playing ? (reduced.matches ? i===0 : (time+i*4)%(eyeCount*4)<5.4)
+                             : !reduced.matches&&age>=0&&age%period<5.2;
+      const presence=i<eyeCount&&watching?1:0;
       const blinkAge=(time+i*.73)%(3.3+i*.4);
       const blink=blinkAge<.035?1-.975*ease(blinkAge/.035):blinkAge<.11?.025+.975*ease((blinkAge-.035)/.075):1;
       const visual=motion.eyeFrame(eye.visual,presence,time,blink,reduced.matches);
-      const x=(i+.6)/eyeCount*item.width, p=motion.wavePoint({...surface,x,y:56});
+      const normal=(i+.6)/eyeCount*item.width, centre=item.width/2;
+      const compact=dock?.hasAttribute('data-turn') && item.width>=620 && innerHeight<=540;
+      const keepClear=Math.min(compact?170:98,item.width*.29);
+      const x=playing && Math.abs(normal-centre)<keepClear ? centre+Math.sign(normal-centre)*keepClear : normal;
+      const p=motion.wavePoint({...surface,x,y:56});
       const y=p.y+30+(i%2)*25, radius=9+i%3*1.3;
       eye.node.dataset.state=visual.phase;eye.node.style.opacity=(visual.opacity*.78).toFixed(3);
       eye.node.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(1 ${visual.blink.toFixed(3)})`);

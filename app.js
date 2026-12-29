@@ -21,126 +21,76 @@ function escapeHTML(value = '') {
   return String(value).replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
 }
 
-function companyDefinitions() {
-  const known = new Set(portfolioCompanies.map(company => company.id));
-  const additions = [...new Set(projects.map(project => project.company))]
-    .filter(company => company && !known.has(company))
-    .map(company => ({ id: company, label: company, note: 'Additional project context.' }));
-  return [...portfolioCompanies, ...additions];
+activeCompany='selected';
+const categories = [['selected','Selected'],['all','All projects'],['roblox','Roblox'],['xr','XR'],['lead','Lead design'],['craft','Art & prototypes']];
+function setupFilters(){
+  companyFilters.innerHTML=categories.map(([id,text],i)=>`<button class="filter-button${i===0?' is-active':''}" data-company="${id}" aria-pressed="${i===0}">${text}</button>`).join('');
+  for(const btn of companyFilters.children)btn.onclick=()=>{activeCompany=btn.dataset.company;applyFilters()};
 }
-
-function setupFilters() {
-  const definitions = [{ id: 'all', label: 'All projects' }, ...companyDefinitions()];
-  companyFilters.innerHTML = definitions.map((company, index) => `<button type="button" class="filter-button${index === 0 ? ' is-active' : ''}" data-company="${escapeHTML(company.id)}" aria-pressed="${index === 0}">${escapeHTML(company.label)}</button>`).join('');
-  companyFilters.querySelectorAll('button').forEach(button => {
-    button.addEventListener('click', () => {
-      activeCompany = button.dataset.company;
-      companyFilters.querySelectorAll('button').forEach(item => {
-        const active = item === button;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-pressed', String(active));
-      });
-      applyFilters();
-    });
+function projectCard(p,i) {
+ return `<article class="project-card" data-project="${p.id}">
+  <a class="open-case" data-project-id="${p.id}" data-project-slug="${p.slug}" href="#${p.slug}">
+   <div class="tile-visual"><img src="${escapeHTML(p.tile)}" alt="" loading="${i<3?'eager':'lazy'}"><span class="tile-index">${String(i+1).padStart(2,'0')}</span><span class="go-icon" aria-hidden="true">↗</span></div>
+   <div class="tile-copy"><small>${escapeHTML(p.kicker)}</small><strong>${escapeHTML(p.short)}</strong><span>${escapeHTML(p.hook)}</span></div>
+  </a></article>`;
+}
+function renderIndex(){projectIndex.innerHTML=projects.map(projectCard).join('')}
+function applyFilters(){
+  let count=0;
+  [...projectIndex.children].forEach((el,i)=>{
+   el.hidden=activeCompany!=='all'&&!projects[i].filters.includes(activeCompany);
+   if(!el.hidden) count++;
   });
-}
-
-function projectCard(project, number) {
-  const year = project.year ? ` · ${escapeHTML(project.year)}` : '';
-  const sizeClass = project.cardLayout === 'icon' ? ' is-icon' : project.cardLayout === 'wide' ? ' is-landscape' : '';
-  return `<article class="project-card${sizeClass}" data-project="${project.id}" data-company="${escapeHTML(project.company)}">
-    <button type="button" data-project-id="${project.id}"${project.slug ? ` data-project-slug="${escapeHTML(project.slug)}"` : ''} aria-label="Open ${escapeHTML(project.title)} project">
-      <img src="${escapeHTML(project.thumbnail)}" alt="" loading="lazy">
-      <span class="card-wash" aria-hidden="true"></span>
-      <span class="card-number">${String(number).padStart(2, '0')}</span>
-      <span class="card-copy">
-        <span class="card-context">${escapeHTML(project.company)}${year}</span>
-        <strong>${escapeHTML(project.title)}</strong>
-        <span class="card-role">${escapeHTML(project.role)}</span>
-      </span>
-      <span class="card-action" aria-hidden="true">View project</span>
-    </button>
-  </article>`;
-}
-
-function renderIndex() {
-  projectIndex.innerHTML = projects.map((project, index) => projectCard(project, index + 1)).join('');
-  document.querySelectorAll('.project-card button').forEach(button => {
-    const project = projects.find(item => item.id === Number(button.dataset.projectId));
-    button.addEventListener('click', () => openProject(project, button));
-  });
-}
-
-function applyFilters() {
-  let visibleTotal = 0;
-  document.querySelectorAll('.project-card').forEach(card => {
-    const visible = activeCompany === 'all' || card.dataset.company === activeCompany;
-    card.hidden = !visible;
-    if (visible) visibleTotal += 1;
-  });
-  projectCount.textContent = `${visibleTotal} project${visibleTotal === 1 ? '' : 's'}`;
+  for (const btn of companyFilters.children){
+   const on=activeCompany===btn.dataset.company;
+   btn.classList.toggle('is-active',on);btn.setAttribute('aria-pressed',String(on));
+  }
+  projectIndex.classList.toggle('shortlist',activeCompany==='selected');
+  projectCount.textContent=count+' of '+projects.length;
   layoutProjectCards();
 }
-
-// Only the global number one is featured, including when filters are active.
-function projectTilePlan(count, featured, columns = 3) {
-  const plan = [];
-  if (featured && count) {
-    plan.push({w:2,h:2});
-    if (columns === 3) {
-      for (let i=0;i<Math.min(2,count-1);i++) plan.push({w:1,h:1});
-    }
+function layoutProjectCards(){
+ const cards=[...projectIndex.children].filter(c=>!c.hidden);
+ const phone=matchMedia('(max-width:640px)').matches;
+ const unit=(projectIndex.clientWidth-2*parseFloat(getComputedStyle(projectIndex).columnGap))/3;
+ projectIndex.style.setProperty('--tile-unit',unit+'px');
+ let rest=cards.slice();
+ const plan=[];
+ if(!phone&&activeCompany!=='selected'){
+  if(rest[0]?.dataset.project==='18'&&rest.length>=3&&!rest.slice(1,3).some(c=>c.dataset.project==='19')){
+    plan.push([2,2],[1,1],[1,1]);rest.splice(0,3);
   }
-  let remaining = count - plan.length;
-  if (columns === 2) {
-    while (remaining--) plan.push({w:2,h:1});
-  } else {
-    if (remaining % 2) {
-      const singles = Math.min(3, remaining);
-      for(let i=0;i<singles;i++) plan.push({w:1,h:1});
-      remaining -= singles;
-    }
-    while (remaining > 0) {
-      const reverse = plan.length % 4 === 0;
-      plan.push({w:reverse?1:2,h:1},{w:reverse?2:1,h:1});
-      remaining -= 2;
-    }
+  while(rest.length){
+   if(rest.length===1){plan.push(rest[0].dataset.project==='19'?[2,1]:[1,1]);break}
+   if(rest.length===3&&rest.every(c=>c.dataset.project!=='19')){plan.push([1,1],[1,1],[1,1]);break}
+   let leftWide=rest[0].dataset.project==='19'||(rest[1].dataset.project!=='19'&&plan.length%4!==3);
+   plan.push(leftWide?[2,1]:[1,1],leftWide?[1,1]:[2,1]);rest.splice(0,2);
   }
-  return plan;
-}
-
-function layoutProjectCards() {
-  const cards = [...projectIndex.querySelectorAll('.project-card')].filter(card => !card.hidden);
-  const columns = window.matchMedia('(max-width:640px)').matches ? 2 : 3;
-  const featured = cards[0]?.dataset.project === String(projects[0].id);
-  const plan = projectTilePlan(cards.length, featured, columns);
-  if (cards.length === 1 && cards[0].classList.contains('is-landscape')) plan[0].w = 2;
-  const gap = parseFloat(getComputedStyle(projectIndex).columnGap) || 0;
-  projectIndex.style.setProperty('--tile-unit', `${(projectIndex.clientWidth-gap*(columns-1))/columns}px`);
-  cards.forEach((card,i) => {
-    card.style.setProperty('--tile-width',plan[i].w);
-    card.style.setProperty('--tile-height',plan[i].h);
-    card.classList.toggle('is-wide',plan[i].w===2);
-    card.classList.toggle('is-featured',plan[i].h===2);
-  });
+ }
+ cards.forEach((card,i)=>{
+  const [w,h]=plan[i]||[1,1];card.style.setProperty('--tile-width',w);card.style.setProperty('--tile-height',h);
+  card.classList.toggle('is-wide',w===2);card.classList.toggle('is-featured',h===2);
+ });
 }
 new ResizeObserver(layoutProjectCards).observe(projectIndex);
 
 function isImage(media) {
-  return !!media?.src && !media.src.includes('/preview') && !['video', 'youtube', 'placeholder'].includes(media.type);
+  return !!media?.src && media.type === 'image' && !media.src.includes('/preview');
 }
 
 function buildMedia(project, items) {
   return items.map(media => {
-    const className = 'case-media';
-    if (media.type === 'placeholder') return `<figure class="${className} is-placeholder" data-ratio="${Number(media.ratio) || 16 / 9}"><div class="media-placeholder"><strong>${escapeHTML(media.label)}</strong><span>Image to follow</span></div></figure>`;
-    if (media.type === 'youtube') return `<figure class="${className}"><iframe src="https://www.youtube.com/embed/${escapeHTML(media.src)}" title="${escapeHTML(project.title)} video" loading="lazy" allowfullscreen></iframe></figure>`;
-    if (media.type === 'video') return `<figure class="${className}"><video src="${escapeHTML(media.src)}" controls preload="metadata"></video></figure>`;
-    if (media.src.includes('/preview')) return `<figure class="${className}"><iframe src="${escapeHTML(media.src)}" title="${escapeHTML(project.title)} gameplay video" loading="lazy" allow="fullscreen" allowfullscreen></iframe>${media.link ? `<a class="media-source pill-button" href="${escapeHTML(media.link)}" target="_blank" rel="noopener">Open video</a>` : ''}</figure>`;
-    const currentImageIndex = lightboxImages.findIndex(image => image.src === media.src);
-    return `<figure class="${className}"><button type="button" data-lightbox-index="${currentImageIndex}" aria-label="Enlarge image ${currentImageIndex + 1}"><img src="${escapeHTML(media.src)}" alt="${escapeHTML(media.caption || `${project.title} project image ${currentImageIndex + 1}`)}" loading="lazy"></button></figure>`;
+    const index = lightboxImages.findIndex(image => image.src === media.src);
+    const alt = lightboxImages[index].alt;
+    const ratio = Number(media.ratio) || 16/9;
+    return `<figure class="case-media" data-ratio="${ratio}">
+      <button type="button" data-lightbox-index="${index}" aria-label="Enlarge image ${index+1} · ${escapeHTML(alt)}">
+        <img src="${escapeHTML(media.src)}" alt="${escapeHTML(alt)}" style="aspect-ratio:auto ${ratio}" loading="${index ? 'lazy' : 'eager'}">
+      </button>
+    </figure>`;
   }).join('');
 }
+
 
 function buildCarousel(label, images) {
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
@@ -181,42 +131,44 @@ function openProject(project, trigger) {
   if (!project) return;
   disposeGallery();
   returnFocus = trigger || document.activeElement;
-  const storyMedia = project.storyMedia || (project.media || []).find(media => isImage(media) && media.src !== (project.cover || project.thumbnail));
-  const galleryMedia = (project.media || []).filter(media => media !== storyMedia && (!storyMedia?.src || media.src !== storyMedia.src));
-  lightboxImages = [storyMedia, ...galleryMedia]
-    .filter(isImage)
-    .map((media, index) => ({ src: media.src, alt: media.caption || `${project.title} project image ${index + 1}` }));
-  const links = (project.links || []).map((link, index) => `<a class="pill-button${index === 0 ? ' pill-primary' : ''}" href="${escapeHTML(link.url)}" target="_blank" rel="noopener">${escapeHTML(link.label)}</a>`).join('');
-  const narrative = project.narrative?.length ? project.narrative : (project.summary || project.description || '').split(/\n\s*\n/);
+  const h = escapeHTML;
+  const images = project.media.filter(isImage);
+  const feature = project.carousel ? null : images.find(m => m.src === project.tile) || images[0];
+  const gallery = images.filter(m => m !== feature);
+  lightboxImages = (feature ? [feature, ...gallery] : gallery).map((m, i) => ({
+    src: m.src, alt: m.alt || m.caption || `${project.short} · image ${i+1}`
+  }));
 
-  const storyArt = project.carousel ? buildCarousel(project.carousel, lightboxImages) : storyMedia ? `<div class="case-story-art">${buildMedia(project, [storyMedia])}</div>` : '';
-  panelContent.innerHTML = `<article${project.prototype ? ' class="has-prototype"' : ''}>
-    <header class="case-hero">
-      <div class="case-heading">
-        <h2 id="panelTitle">${escapeHTML(project.headingTitle || project.title)}${project.subtitle ? ` <span class="case-subtitle">${escapeHTML(project.subtitle)}</span>` : ''}</h2>
+  const actions = [...(project.links || []), ...(project.videoLinks || [])];
+  const links = actions.map((link, i) =>
+    `<a class="pill-button${!i && !project.prototype ? ' pill-primary' : ''}" href="${h(link.url)}" target="_blank" rel="noopener noreferrer">${h(link.label)}</a>`
+  ).join('');
+  const tryButton = project.prototype ? '<button class="pill-button pill-primary" id="tryCamera" type="button">Try the prototype ↓</button>' : '';
+
+  const featuredArt = project.carousel
+    ? buildCarousel(project.carousel, lightboxImages)
+    : buildMedia(project, [feature]);
+  const secondSection = project.prototype ? buildPrototype(project) :
+    `<h3 id="galleryTitle">Gallery</h3><div class="case-gallery">${buildMedia(project, gallery)}</div>`;
+
+  panelContent.innerHTML = `<article class="edition-case${project.prototype ? ' has-prototype' : ''}">
+    <header class="case-top case-container">
+      <div class="case-copy">
+        <p class="discipline">${h(project.context || project.company)}</p>
+        <h2 id="panelTitle">${h(project.headingTitle || project.title)}${project.subtitle ? '<span class="case-subtitle">'+h(project.subtitle)+'</span>' : ''}</h2>
+        <p class="byline">${h(project.role)}</p>
+        ${project.narrative.map(t=>'<p class="case-description">'+h(t)+'</p>').join('')}
+        ${tryButton || links ? '<div class="case-links">'+tryButton+links+'</div>' : ''}
       </div>
-      <div class="case-art${project.coverFormat === 'square' ? ' is-square' : ''}" data-wave-fill="night" data-wave-edges="top bottom">
-        <img class="case-cover" src="${escapeHTML(project.cover || project.thumbnail)}" alt="${escapeHTML(project.coverAlt || project.title)}">
-      </div>
+      <div class="case-feature">${featuredArt}</div>
     </header>
-    <div class="case-meta case-container${links ? ' has-links' : ''}">
-      <dl class="case-recap">
-        <div><dt>Role</dt><dd>${escapeHTML(project.role)}</dd></div>
-        <div><dt>Context</dt><dd>${escapeHTML(project.context || project.tag)}</dd></div>
-      </dl>
-      ${links ? `<div class="case-links" aria-label="Project links">${links}</div>` : ''}
-    </div>
-    <section class="case-narrative" aria-label="My contribution" data-wave-fill="night" data-wave-edges="top bottom">
-      <div class="case-story case-container${storyMedia ? '' : ' is-text-only'}">
-        <div class="case-copy">${narrative.map(paragraph => `<p class="case-description">${escapeHTML(paragraph)}</p>`).join('')}${project.credit ? `<p class="case-credit">${escapeHTML(project.credit)}</p>` : ''}</div>
-        ${storyArt}
-      </div>
+    <section class="project-gallery" aria-labelledby="${project.prototype ? 'prototypeTitle' : 'galleryTitle'}" data-wave-fill="night" data-wave-edges="top">
+      <div class="case-body case-container">${secondSection}</div>
     </section>
-    <div class="case-body case-container">
-      ${project.prototype ? buildPrototype(project) : ''}
-      ${!project.carousel && galleryMedia.length ? `<section class="case-gallery-section" aria-label="Project gallery"><div class="case-gallery">${buildMedia(project, galleryMedia)}</div></section>` : ''}
-    </div>
   </article>`;
+
+  const tryIt = panelContent.querySelector('#tryCamera');
+  if (tryIt) tryIt.onclick = () => panelContent.querySelector('#prototypeTitle').scrollIntoView({block:'start'});
 
   disposeGallery = window.PortfolioGallery?.mount(panelContent.querySelector('.case-gallery')) || (() => {});
   selectCarouselImage = project.carousel ? window.PortfolioGallery.mountCarousel(panelContent.querySelector('.case-carousel')) : null;
@@ -231,7 +183,8 @@ function openProject(project, trigger) {
   panelClose.focus();
 }
 
-function closeProject() {
+function closeProject(skipHistory = false) {
+  if(!projectPanel.classList.contains("is-open"))return;
   if (lightbox.classList.contains('is-open')) closeLightbox();
   disposeGallery();
   selectCarouselImage = null;
@@ -241,10 +194,11 @@ function closeProject() {
   document.body.classList.remove('panel-open');
   projectPanel.inert = true;
   pageRegions.forEach(region => { region.inert = false; });
-  if (returnFocus?.dataset.projectSlug && location.hash === '#' + returnFocus.dataset.projectSlug) {
-    history.replaceState(history.state, '', '#projects');
+  if (skipHistory!==true) {
+    if(history.state?.caseLink===location.hash)history.back();
+    else {history.replaceState(null,'','#projects');document.title='Florian Legros · Game & Level Designer';}
   }
-  if (returnFocus) returnFocus.focus({ preventScroll: true });
+  if(returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
 }
 
 function openLightbox(index) {
@@ -316,13 +270,38 @@ setupFilters();
 renderIndex();
 applyFilters();
 
-function openLinkedProject() {
-  const project = projects.find(item => item.slug && location.hash === '#' + item.slug);
-  if (!project || projectPanel.classList.contains('is-open')) return;
-  const trigger = projectIndex.querySelector(`[data-project-id="${project.id}"]`);
-  if (trigger.closest('[hidden]')) companyFilters.querySelector('[data-company="all"]').click();
-  trigger.scrollIntoView({ block: 'center', behavior: 'instant' });
-  openProject(project, trigger);
+function getCase(hash){return projects.find(item=>'#'+item.slug===hash)}
+function navigateCase(project,trigger){
+  if(projectPanel.classList.contains('is-open'))closeProject(true);
+  openProject(project,trigger);
+  projectPanel.dataset.current=project.slug;
+  document.title=project.short+' · Florian Legros';
 }
-window.addEventListener('hashchange', openLinkedProject);
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('a[href^="#"]');
+ if(!a||ev.defaultPrevented||ev.ctrlKey||ev.altKey||ev.metaKey||ev.shiftKey||ev.button!==0)return;
+ const hash=a.getAttribute('href'),project=getCase(hash);if(!project)return;
+ ev.preventDefault();
+ if(projectPanel.classList.contains('is-open')){
+   const origin=returnFocus;
+   history.replaceState(history.state?.caseLink?{caseLink:hash}:null,'',hash);
+   navigateCase(project,origin);
+ }else{
+   history.pushState({caseLink:hash},'',hash);navigateCase(project,a);
+ }
+});
+function openLinkedProject(){
+ const p=getCase(location.hash);
+ if(!p){
+  if(projectPanel.classList.contains('is-open'))closeProject(true);
+  document.title='Florian Legros · Game & Level Designer';
+  return;
+ }
+ if(projectPanel.classList.contains('is-open')&&projectPanel.dataset.current===p.slug)return;
+ const a=projectIndex.querySelector('[data-project-id="'+p.id+'"]');
+ if(a.closest('[hidden]')){activeCompany='all';applyFilters()}
+ a.scrollIntoView({block:'center',behavior:'instant'});
+ navigateCase(p,a);
+}
+window.addEventListener('hashchange',openLinkedProject);
 openLinkedProject();

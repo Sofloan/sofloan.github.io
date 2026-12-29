@@ -34,6 +34,7 @@
     function load(){
       clearFrame();
       const f=frame=document.createElement('iframe');
+      f.connectDepths=window.frameElement?.connectDepths;
       f.title='The Escape';f.id='escape-frame';
       f.connectBoss=api=>frame===f ? connectBoss?.({...api,frame:f}) : undefined;
       f.inert=true;
@@ -45,7 +46,7 @@
         clearTimeout(timer);
         timer=setTimeout(()=>{if(frame===f && !connected)unavailable()},900);
       };
-      f.src='boss/index.html?run=1&v=wake4cap';
+      f.src='boss/index.html?run=1&v=shore-3';
       document.body.append(f);
       timer=setTimeout(()=>{if(frame===f&&!started)unavailable()},20000);
     }

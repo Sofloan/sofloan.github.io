@@ -18,6 +18,7 @@
   // The boat, water displacement, eyes and hand boundary follow the portfolio renderer.
   window.createSea = function(canvas, {onFrame}) {
     const ctx = canvas.getContext('2d');
+    const depths = window.frameElement?.connectDepths?.(canvas);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let width=0, height=0, ratio=1, sailingWidth=0, boat=.6;
     let waterLevel=.30, deepLevel=.82, deepY=0, floorY=0, amplitude=0;
@@ -131,6 +132,7 @@
 
     // Both the painted edge and the card rail sample this curve, in stage pixels.
     function waveAt(x) {
+      if (depths) return depths.waveAt(x);
       const u = x / (width || 1);
       return amplitude * (.65 * Math.sin(u * 11.7 - time * .43)
         + .29 * Math.sin(u * 24.4 + time * .29) + .15 * Math.sin(u * 43.2 - time * .31));
@@ -441,9 +443,11 @@
         drawSpray(contact(boatX,boatY,scale,slope,1),foamScale,dt,wake);
         ctx.restore();
       }
-      // The short dark strip is the lip masking the tops of the cards in the portfolio.
-      fillBelow(x=>deepY+waveAt(x),abyss,160);
-      fillBelow(x=>floor+floorWaveAt(x),water,160);
+      if (depths) depths.reveal(ctx,deepY,width,height);
+      else {
+        fillBelow(x=>deepY+waveAt(x),abyss,160);
+        fillBelow(x=>floor+floorWaveAt(x),water,160);
+      }
       if(cues)EscapeDeparture.reveal(stage,cues);
       onFrame({boatX,boatY,hudX,hudY,deepY,waveAt,intentOffset,ended:wave.ashore||sinking?.done});
       if(cues?.done){

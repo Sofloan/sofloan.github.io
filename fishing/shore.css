@@ -1,0 +1,14 @@
+/* A board embedded in the portfolio shares its moving lower shore. */
+html.shared-depths, .shared-depths body, .shared-depths #stage {background:transparent}
+.shared-depths body:has(> #escape-frame[data-live]) > #stage {visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .shared-depths #stage[data-story=intro] .story{animation-delay:.56s}
+}
+@media(max-height:540px) and (min-width:620px){
+  .shared-depths #end-turn{left:calc(50% - 73px);padding-inline:9px}
+}
+@media (max-height:540px) and (min-width:500px){
+  .shared-depths #stage .story{bottom:calc(100% - var(--deep-y) + 10px)}
+  .shared-depths #stage #first-hint[data-at=spots]{top:calc(var(--deep-y) - 6px)}
+}
+

@@ -31,6 +31,63 @@
     }
   }
 
+  // The host owns the single animated lower shore. The embedded scenes only
+  // supply the height of their card rail, in CSS pixels from the frame top.
+  function connectDepths(canvas) {
+    const owner = run;
+    const doc = canvas.ownerDocument;
+    const frame = doc.defaultView.frameElement;
+    const chase = frame !== owner;
+    const stage = canvas.parentElement;
+    const water = window.PortfolioWater;
+    let baseline;
+    doc.documentElement.classList.add('shared-depths');
+
+    function sync() {
+      if (!baseline || owner !== run || !frame.isConnected) return;
+      if (chase ? !frame.hasAttribute('data-live') : doc.querySelector('#escape-frame[data-live]')) return;
+      // The first deal reveals End turn with a delay. Reserve its space immediately.
+      const turn = !stage.hasAttribute('data-story') && (chase
+        ? stage.hasAttribute('data-ready') : ['player','deep'].includes(stage.dataset.phase));
+      dock.toggleAttribute('data-turn', turn);
+      dock.toggleAttribute('data-chase', chase);
+      dock.style.setProperty('--contact-y', baseline + 'px');
+    }
+    const observer = new MutationObserver(sync);
+    observer.observe(stage, {attributeFilter:['data-phase','data-story','data-ready']});
+    if (chase) observer.observe(frame, {attributeFilter:['data-live']});
+    doc.defaultView.addEventListener('pagehide', () => observer.disconnect(), {once:true});
+    // Native pointer events stop at an iframe boundary.
+    doc.addEventListener('pointermove', event => {
+      if (owner !== run || event.pointerType === 'touch') return;
+      const box = owner.getBoundingClientRect();
+      water.trackDepths(event.clientX + box.left, event.clientY + box.top);
+    }, {passive:true});
+
+    return {
+      reveal(ctx,y,width,height) {
+        // Leave the teeth, wave and eyes underneath visible through both frames.
+        const top = Math.floor(y) - 40;
+        ctx.clearRect(0, top, width + 1, height - top + 1);
+        if (baseline !== y) {
+          baseline = y;
+          sync();
+        }
+      },
+      waveAt: water.footerOffset,
+      eyeAt(x,y,touch) {
+        const box = owner.getBoundingClientRect();
+        for (const eye of document.querySelectorAll('#contact .footer-eye')) {
+          if (Number(eye.style.opacity) < .15) continue;
+          const b = eye.getBoundingClientRect();
+          if (Math.hypot(x + box.left - b.left - b.width/2, y + box.top - b.top - b.height/2) < (touch ? 24 : 16)) return eye;
+        }
+        return null;
+      },
+    };
+  }
+
+
   function showDock() {
     dock.scrollIntoView({block:'start', behavior:reduced.matches ? 'instant' : 'smooth'});
   }
@@ -54,6 +111,9 @@
     clearTimeout(loadTimer);
     panel.inert = true;
     dock.dataset.expanded = 'false';
+    dock.removeAttribute('data-turn');
+    dock.removeAttribute('data-chase');
+    dock.style.removeProperty('--contact-y');
     play.setAttribute('aria-expanded', 'false');
     leave.hidden = true;
     play.focus({preventScroll:true});
@@ -80,6 +140,7 @@
     }
     const frame = document.createElement('iframe');
     frame.id = 'fishing-run';
+    frame.connectDepths = connectDepths;
     frame.title = 'Fishing run';
     frame.src = url.href;
     run = frame;
@@ -112,5 +173,11 @@
     }
   });
   leave.addEventListener('click', closeRun);
+  // Start the invitation when Play enters view, even after scrolling past the projects.
+  const invite = new IntersectionObserver(([entry]) => {
+    play.classList.toggle('is-inviting', entry.intersectionRatio >= .5);
+  }, {threshold: .5});
+  invite.observe(play);
   play.hidden = false;
+
 })();
